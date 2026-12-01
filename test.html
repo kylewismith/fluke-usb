@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluke 1674 USB test</title>
+<style>
+/* VOICE: plain workshop tool, calm and clear
+   IDEA: a test-sheet with a status lamp and a printout strip
+   PICTURE: the big status lamp + live log is the working picture
+   COLOUR and TYPE: white ground, ink, Fluke-ish yellow accent only on the lamp; Manrope
+   LAYOUT: one column, title, lamp, three buttons, log */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--acc:#ffd84a;--ok:#2f9e5b;--bad:#d64545;--panel:light-dark(#f5f7f9,#171d23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:760px;margin:0 auto}
+h1{font-size:32px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--mute)}
+.lamp{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0}
+.dot{width:28px;height:28px;border-radius:50%;background:#8a949e;flex:none;box-shadow:0 0 0 4px light-dark(#e9edf1,#222a32)}
+.dot.on{background:var(--acc)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+#status{font-weight:700;font-size:17px}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;margin:0}
+.small{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Fluke 1674 FC — USB test</h1>
+  <p>Plug the tester into this phone with a USB-C cable, switch it on, then press Connect. This page only asks the tester who it is and lists its projects. It never writes or deletes anything.</p>
+  <div class="lamp"><div class="dot" id="dot"></div><div id="status">Not connected</div></div>
+  <div class="btns">
+    <button class="main" id="bConnect">Connect (USB)</button>
+    <button class="main" id="bSerial">Connect (Serial)</button>
+    <button id="bId" disabled>Check tester (ID)</button>
+    <button id="bList" disabled>List projects (RLP)</button>
+    <button id="bCopy">Copy log</button>
+  </div>
+  <pre id="log" aria-live="polite"></pre>
+  <p class="small">When you're done, press Copy log and paste it into the chat.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const logEl=$('log'),dot=$('dot'),st=$('status');
+let dev=null,epIn=null,epOut=null,dataIf=null,ctrlIf=null,reading=false,rx=[];
+const log=s=>{logEl.textContent+=s+'\n';logEl.scrollTop=logEl.scrollHeight};
+const status=(s,c)=>{st.textContent=s;dot.className='dot '+(c||'')};
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(' ');
+const txt=b=>Array.from(b,x=>x===13?'\\r':x===10?'\\n':(x>=32&&x<127?String.fromCharCode(x):'.')).join('');
+
+log('Browser: '+navigator.userAgent);
+log('WebUSB available: '+(!!navigator.usb));
+log('Web Serial available: '+(!!navigator.serial));
+if(!navigator.usb){status('USB not available in this browser','bad');log('This page needs Chrome on Android (or desktop Chrome/Edge).');}
+
+async function connect(){
+  try{
+    status('Choose the tester in the list…','on');
+    dev=await navigator.usb.requestDevice({filters:[]});
+    log(`Device: ${dev.manufacturerName||'?'} / ${dev.productName||'?'}  VID=0x${dev.vendorId.toString(16)} PID=0x${dev.productId.toString(16)} serial=${dev.serialNumber||'?'}`);
+    await dev.open();
+    if(dev.configuration===null) await dev.selectConfiguration(1);
+    for(const itf of dev.configuration.interfaces){
+      const a=itf.alternates[0];
+      log(`  Interface ${itf.interfaceNumber}: class=0x${a.interfaceClass.toString(16)} endpoints=`+a.endpoints.map(e=>`${e.direction}/${e.type}/#${e.endpointNumber}/${e.packetSize}`).join(', '));
+      if(a.interfaceClass===2) ctrlIf=itf.interfaceNumber;
+      const i=a.endpoints.find(e=>e.direction==='in'&&e.type==='bulk'),o=a.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');
+      if(i&&o&&(dataIf===null||a.interfaceClass===10)){dataIf=itf.interfaceNumber;epIn=i.endpointNumber;epOut=o.endpointNumber;}
+    }
+    if(dataIf===null) throw new Error('No data interface with bulk in/out found.');
+    if(ctrlIf!==null){try{await dev.claimInterface(ctrlIf);log('Claimed control interface '+ctrlIf);}catch(e){log('Could not claim control interface: '+e.message);}}
+    await dev.claimInterface(dataIf);log('Claimed data interface '+dataIf+' (in #'+epIn+', out #'+epOut+')');
+    const ci=ctrlIf!==null?ctrlIf:dataIf;
+    try{
+      const lc=new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]); // 115200 8N1
+      await dev.controlTransferOut({requestType:'class',recipient:'interface',request:0x20,value:0,index:ci},lc);
+      await dev.controlTransferOut({requestType:'class',recipient:'interface',request:0x22,value:0x03,index:ci});
+      log('Serial settings sent (115200 8N1, DTR+RTS on)');
+    }catch(e){log('Serial settings not accepted (may be fine): '+e.message);}
+    reading=true;readLoop();
+    status('Connected — press Check tester','ok');
+    $('bId').disabled=false;$('bList').disabled=false;
+  }catch(e){
+    log('CONNECT ERROR: '+e.name+': '+e.message);
+    if(/policy|disallowed|SecurityError/i.test(e.name+e.message)) log('The page is blocked from using USB here. Tell Claude: "USB blocked here too".');
+    status('Could not connect','bad');
+  }
+}
+async function readLoop(){
+  while(reading&&dev){
+    try{
+      const r=await dev.transferIn(epIn,4096);
+      if(r.data&&r.data.byteLength){const b=new Uint8Array(r.data.buffer);rx.push(...b);log('<< '+b.length+' bytes: '+txt(b.slice(0,400))+(b.length>400?' …':''));if(b.length<=64)log('   hex: '+hex(b));}
+    }catch(e){log('Read stopped: '+e.message);reading=false;status('Disconnected','bad');}
+  }
+}
+let sp=null,sw=null;
+async function serialConnect(){
+  try{
+    status('Choose the tester in the list…','on');
+    sp=await navigator.serial.requestPort({});
+    const info=sp.getInfo?sp.getInfo():{};
+    log('Serial port chosen: '+JSON.stringify(info));
+    await sp.open({baudRate:115200});
+    log('Serial port open');
+    sw=sp.writable.getWriter();
+    (async()=>{const r=sp.readable.getReader();try{while(true){const {value,done}=await r.read();if(done)break;if(value&&value.length){const b=value;log('<< '+b.length+' bytes: '+txt(b.slice(0,400))+(b.length>400?' …':''));if(b.length<=64)log('   hex: '+hex(b));}}}catch(e){log('Serial read stopped: '+e.message);status('Disconnected','bad');}})();
+    status('Connected — press Check tester','ok');
+    $('bId').disabled=false;$('bList').disabled=false;
+  }catch(e){log('SERIAL ERROR: '+e.name+': '+e.message);status('Could not connect','bad');}
+}
+async function send(cmd){
+  if(sw){const d=new TextEncoder().encode(cmd+'\r');log('>> '+cmd+'\\r (serial)');try{await sw.write(d);}catch(e){log('SEND ERROR: '+e.message);}return;}
+  const d=new TextEncoder().encode(cmd+'\r');
+  log('>> '+cmd+'\\r');
+  try{await dev.transferOut(epOut,d);}catch(e){log('SEND ERROR: '+e.message);}
+}
+$('bConnect').onclick=connect;
+$('bSerial').onclick=()=>{if(!navigator.serial){log('Web Serial is not available in this browser.');status('Serial not available','bad');return;}serialConnect();};
+$('bId').onclick=()=>send('ID');
+$('bList').onclick=()=>send('RLP');
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logEl.textContent);status('Log copied — paste it into the chat','ok');}catch(e){const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);status('Select-all done — copy it manually','on');}};
+}
+</script>
+</body>
+</html>

@@ -3,130 +3,266 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluke 1674 USB test</title>
+<title>Tester to EIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plain workshop tool, calm and clear
-   IDEA: a test-sheet with a status lamp and a printout strip
-   PICTURE: the big status lamp + live log is the working picture
-   COLOUR and TYPE: white ground, ink, Fluke-ish yellow accent only on the lamp; Manrope
-   LAYOUT: one column, title, lamp, three buttons, log */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--acc:#ffd84a;--ok:#2f9e5b;--bad:#d64545;--panel:light-dark(#f5f7f9,#171d23)}
+/* VOICE: practical site tool, no fuss
+   IDEA: the MSF certificate itself, filled in on screen
+   PICTURE: the schedule sheets are the picture; controls sit above
+   COLOUR and TYPE: white, ink, MSF form lavender #dfe3f3 and blue #2b3f9e; Manrope + Calibri-like system for the sheet
+   LAYOUT: top bar, job panel, then A4 sheets that scroll sideways on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d23);--blue:#2b3f9e;--lav:#dfe3f3;--red:#c62828;--ok:#2f9e5b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:760px;margin:0 auto}
-h1{font-size:32px;line-height:1.05;margin:0 0 6px;text-wrap:balance}
-p{margin:0 0 14px;color:var(--mute)}
-.lamp{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0}
-.dot{width:28px;height:28px;border-radius:50%;background:#8a949e;flex:none;box-shadow:0 0 0 4px light-dark(#e9edf1,#222a32)}
-.dot.on{background:var(--acc)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
-#status{font-weight:700;font-size:17px}
-.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-button{font:inherit;font-weight:700;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;cursor:pointer}
-button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:16px max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}
+p.lede{margin:0 0 12px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.filebtn{font:inherit;font-weight:700;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;margin:0}
-.small{font-size:13px;color:var(--mute);margin-top:10px}
+button:focus-visible,.filebtn:focus-within,input:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.filebtn input{display:none}
+.lamp{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0}
+.dot{width:16px;height:16px;border-radius:50%;background:#8a949e;flex:none}.dot.ok{background:var(--ok)}.dot.on{background:#f2b705}.dot.bad{background:var(--red)}
+.projects{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.projects button{flex-direction:column;align-items:flex-start;font-weight:700}
+.projects small{font-weight:500;color:var(--mute)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px;margin:10px 0}
+summary{font-weight:700;cursor:pointer;min-height:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip.bad{border-color:var(--red);color:var(--red);font-weight:700}
+.hint{font-size:13px;color:var(--mute)}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto;margin:6px 0 0}
+.sheets{overflow-x:auto;padding:8px 0 24px}
+/* ---- certificate sheets ---- */
+.sheet{width:1123px;min-height:794px;background:#fff;color:#000;margin:0 auto 18px;padding:18px 22px;font:11px/1.25 Calibri,Carlito,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}
+.shead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
+.brand{font:800 34px/1 Manrope,sans-serif;color:var(--blue);letter-spacing:2px}
+.stitle{font:700 17px/1 Manrope,sans-serif}
+.certno{display:flex;gap:8px;align-items:center;font-size:12px}
+.certno span{border:1px solid #000;padding:4px 18px;min-width:120px;text-align:center}
+.band2{background:var(--lav);border:1px solid #000;text-align:center;font-weight:700;padding:2px}
+table.f{border-collapse:collapse;width:100%}
+table.f td,table.f th{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle}
+table.f th{background:var(--lav);font-weight:400}
+table.f th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:128px;white-space:normal;line-height:1.1;font-size:10px;padding:2px 1px}
+table.f td.l{text-align:left}
+td.fail{background:#c62828;color:#fff;font-weight:700}
+.hdr{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:2px 18px;background:var(--lav);border:1px solid #000;border-top:0;padding:4px 8px}
+.hdr div{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.hdr b{font-weight:700}
+.hdr span{background:#fff;border:1px solid #888;min-width:90px;padding:1px 6px;text-align:center;min-height:16px}
+.sfoot{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;border:1px solid #000;background:var(--lav);padding:2px 6px}
+[contenteditable]:focus{outline:2px solid #f2b705;background:#fff8d6}
+@media print{
+  @page{size:A4 landscape;margin:6mm}
+  body{background:#fff}
+  .noprint{display:none!important}
+  .band{padding:0;max-width:none}
+  .sheets{overflow:visible;padding:0}
+  .sheet{box-shadow:none;margin:0;page-break-after:always;width:100%;min-height:0;padding:0}
+}
 </style>
 </head>
 <body>
-<div class="band">
-  <h1>Fluke 1674 FC — USB test</h1>
-  <p>Plug the tester into this phone with a USB-C cable, switch it on, then press Connect. This page only asks the tester who it is and lists its projects. It never writes or deletes anything.</p>
-  <div class="lamp"><div class="dot" id="dot"></div><div id="status">Not connected</div></div>
-  <div class="btns">
-    <button class="main" id="bConnect">Connect (USB)</button>
-    <button class="main" id="bSerial">Connect (Serial)</button>
-    <button id="bId" disabled>Check tester (ID)</button>
-    <button id="bList" disabled>List projects (RLP)</button>
-    <button id="bCopy">Copy log</button>
+<div class="band noprint">
+  <h1>Tester → EIC</h1>
+  <p class="lede">Pull a job off your Fluke 1674 FC and fill the MSF schedule of circuit details and test results.</p>
+  <div class="bar">
+    <button class="main" id="bConnect">Connect tester (USB)</button>
+    <label class="filebtn" style="flex-direction:row">Open job file<input type="file" id="fileIn" accept=".F167x,.f167x,.avro,application/octet-stream"></label>
+    <button id="bPrint" disabled>Print / save PDF</button>
+    <button id="bSave" disabled>Save job file</button>
   </div>
-  <pre id="log" aria-live="polite"></pre>
-  <p class="small">When you're done, press Copy log and paste it into the chat.</p>
+  <div class="lamp"><div class="dot" id="dot"></div><div id="status">Not connected. Plug the tester in with USB, switch it on, press Connect.</div></div>
+  <div class="projects" id="projects"></div>
+  <div class="summary" id="summary"></div>
+  <details id="setBox"><summary>Certificate details (remembered on this phone)</summary>
+    <div class="grid">
+      <label>Certificate No.<input id="sCert"></label>
+      <label>Tested by<input id="sBy"></label>
+      <label>Multifunction serial<input id="sSerial" placeholder="filled from tester"></label>
+      <label>Calibration expiry<input id="sCal" placeholder="dd/mm/yyyy"></label>
+      <label>Disconnection time (s)<input id="sDisc" value="0.4"></label>
+      <label>Type of wiring (if blank)<input id="sWiring" value="G"></label>
+      <label>Reference method (if blank)<input id="sRef" value="D"></label>
+      <label>Breaking capacity kA (if blank)<input id="sBc" value="80"></label>
+    </div>
+    <p class="hint">Anything on the sheets can also be tapped and edited before you print.</p>
+  </details>
+  <details><summary>Connection log</summary><pre id="log"></pre></details>
 </div>
+<div class="band sheets" id="sheets"></div>
+
+<script src="avro.js"></script>
+<script src="model.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-const logEl=$('log'),dot=$('dot'),st=$('status');
-let dev=null,epIn=null,epOut=null,dataIf=null,ctrlIf=null,reading=false,rx=[];
-const log=s=>{logEl.textContent+=s+'\n';logEl.scrollTop=logEl.scrollHeight};
-const status=(s,c)=>{st.textContent=s;dot.className='dot '+(c||'')};
-const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(' ');
-const txt=b=>Array.from(b,x=>x===13?'\\r':x===10?'\\n':(x>=32&&x<127?String.fromCharCode(x):'.')).join('');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const logEl = $('log');
+const log = s => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+const status = (s, c) => { $('status').textContent = s; $('dot').className = 'dot ' + (c || ''); };
+const SET = ['sCert','sBy','sSerial','sCal','sDisc','sWiring','sRef','sBc'];
+try { const saved = JSON.parse(localStorage.getItem('eicSettings') || '{}'); SET.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
+const saveSet = () => { try { const o = {}; SET.forEach(k => o[k] = $(k).value); localStorage.setItem('eicSettings', JSON.stringify(o)); } catch (e) {} };
+SET.forEach(k => $(k).addEventListener('change', () => { saveSet(); if (current) render(); }));
 
-log('Browser: '+navigator.userAgent);
-log('WebUSB available: '+(!!navigator.usb));
-log('Web Serial available: '+(!!navigator.serial));
-if(!navigator.usb){status('USB not available in this browser','bad');log('This page needs Chrome on Android (or desktop Chrome/Edge).');}
-
-async function connect(){
-  try{
-    status('Choose the tester in the list…','on');
-    dev=await navigator.usb.requestDevice({filters:[]});
-    log(`Device: ${dev.manufacturerName||'?'} / ${dev.productName||'?'}  VID=0x${dev.vendorId.toString(16)} PID=0x${dev.productId.toString(16)} serial=${dev.serialNumber||'?'}`);
+/* ---------- USB link (same commands TruTest uses) ---------- */
+let dev = null, epIn = null, epOut = null, buf = [], waiters = [], reading = false;
+async function connect() {
+  if (!navigator.usb) { status('This browser cannot use USB. Use Chrome on Android.', 'bad'); return; }
+  try {
+    status('Pick FLK-167x Series in the list…', 'on');
+    dev = await navigator.usb.requestDevice({ filters: [] });
     await dev.open();
-    if(dev.configuration===null) await dev.selectConfiguration(1);
-    for(const itf of dev.configuration.interfaces){
-      const a=itf.alternates[0];
-      log(`  Interface ${itf.interfaceNumber}: class=0x${a.interfaceClass.toString(16)} endpoints=`+a.endpoints.map(e=>`${e.direction}/${e.type}/#${e.endpointNumber}/${e.packetSize}`).join(', '));
-      if(a.interfaceClass===2) ctrlIf=itf.interfaceNumber;
-      const i=a.endpoints.find(e=>e.direction==='in'&&e.type==='bulk'),o=a.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');
-      if(i&&o&&(dataIf===null||a.interfaceClass===10)){dataIf=itf.interfaceNumber;epIn=i.endpointNumber;epOut=o.endpointNumber;}
+    if (dev.configuration === null) await dev.selectConfiguration(1);
+    let ctrl = null, data = null;
+    for (const itf of dev.configuration.interfaces) {
+      const a = itf.alternates[0];
+      const i = a.endpoints.find(e => e.direction === 'in' && e.type === 'bulk'), o = a.endpoints.find(e => e.direction === 'out' && e.type === 'bulk');
+      if (a.interfaceClass === 2) ctrl = itf.interfaceNumber;
+      if (i && o && (data === null || a.interfaceClass === 10)) { data = itf.interfaceNumber; epIn = i.endpointNumber; epOut = o.endpointNumber; }
     }
-    if(dataIf===null) throw new Error('No data interface with bulk in/out found.');
-    if(ctrlIf!==null){try{await dev.claimInterface(ctrlIf);log('Claimed control interface '+ctrlIf);}catch(e){log('Could not claim control interface: '+e.message);}}
-    await dev.claimInterface(dataIf);log('Claimed data interface '+dataIf+' (in #'+epIn+', out #'+epOut+')');
-    const ci=ctrlIf!==null?ctrlIf:dataIf;
-    try{
-      const lc=new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]); // 115200 8N1
-      await dev.controlTransferOut({requestType:'class',recipient:'interface',request:0x20,value:0,index:ci},lc);
-      await dev.controlTransferOut({requestType:'class',recipient:'interface',request:0x22,value:0x03,index:ci});
-      log('Serial settings sent (115200 8N1, DTR+RTS on)');
-    }catch(e){log('Serial settings not accepted (may be fine): '+e.message);}
-    reading=true;readLoop();
-    status('Connected — press Check tester','ok');
-    $('bId').disabled=false;$('bList').disabled=false;
-  }catch(e){
-    log('CONNECT ERROR: '+e.name+': '+e.message);
-    if(/policy|disallowed|SecurityError/i.test(e.name+e.message)) log('The page is blocked from using USB here. Tell Claude: "USB blocked here too".');
-    status('Could not connect','bad');
+    log(`Device ${dev.productName || '?'} VID ${dev.vendorId.toString(16)} PID ${dev.productId.toString(16)}; data if ${data}, ctrl ${ctrl}`);
+    if (ctrl !== null) { try { await dev.claimInterface(ctrl); } catch (e) { log('ctrl claim: ' + e.message); } }
+    await dev.claimInterface(data);
+    try {
+      await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x20, value: 0, index: ctrl ?? data }, new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]));
+      await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x22, value: 3, index: ctrl ?? data });
+    } catch (e) { log('line settings: ' + e.message); }
+    reading = true; readLoop();
+    const id = await textCmd('ID');
+    log('ID: ' + id);
+    const parts = id.split(','); if (parts[5]) { $('sSerial').value = parts[5].trim(); saveSet(); }
+    status('Connected to ' + parts[0] + ' (firmware ' + (parts[1] || '?') + '). Reading job list…', 'ok');
+    await listProjects();
+  } catch (e) { log('ERROR ' + e.name + ': ' + e.message); status('Could not connect: ' + e.message, 'bad'); }
+}
+async function readLoop() {
+  while (reading && dev) {
+    try { const r = await dev.transferIn(epIn, 16384); if (r.data && r.data.byteLength) { buf.push(...new Uint8Array(r.data.buffer)); waiters.splice(0).forEach(f => f()); } }
+    catch (e) { reading = false; log('read stopped: ' + e.message); status('Tester disconnected. Plug it back in and press Connect.', 'bad'); }
   }
 }
-async function readLoop(){
-  while(reading&&dev){
-    try{
-      const r=await dev.transferIn(epIn,4096);
-      if(r.data&&r.data.byteLength){const b=new Uint8Array(r.data.buffer);rx.push(...b);log('<< '+b.length+' bytes: '+txt(b.slice(0,400))+(b.length>400?' …':''));if(b.length<=64)log('   hex: '+hex(b));}
-    }catch(e){log('Read stopped: '+e.message);reading=false;status('Disconnected','bad');}
-  }
+const waitData = ms => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('No reply from tester')), ms); waiters.push(() => { clearTimeout(t); res(); }); });
+async function readLine(ms = 8000) {
+  for (;;) { const i = buf.indexOf(13); if (i >= 0) { const s = new TextDecoder().decode(new Uint8Array(buf.splice(0, i + 1)).slice(0, -1)); return s.replace(/^\n/, ''); } await waitData(ms); }
 }
-let sp=null,sw=null;
-async function serialConnect(){
-  try{
-    status('Choose the tester in the list…','on');
-    sp=await navigator.serial.requestPort({});
-    const info=sp.getInfo?sp.getInfo():{};
-    log('Serial port chosen: '+JSON.stringify(info));
-    await sp.open({baudRate:115200});
-    log('Serial port open');
-    sw=sp.writable.getWriter();
-    (async()=>{const r=sp.readable.getReader();try{while(true){const {value,done}=await r.read();if(done)break;if(value&&value.length){const b=value;log('<< '+b.length+' bytes: '+txt(b.slice(0,400))+(b.length>400?' …':''));if(b.length<=64)log('   hex: '+hex(b));}}}catch(e){log('Serial read stopped: '+e.message);status('Disconnected','bad');}})();
-    status('Connected — press Check tester','ok');
-    $('bId').disabled=false;$('bList').disabled=false;
-  }catch(e){log('SERIAL ERROR: '+e.name+': '+e.message);status('Could not connect','bad');}
+async function readN(n, ms = 20000) { while (buf.length < n) await waitData(ms); return new Uint8Array(buf.splice(0, n)); }
+async function send(s) { log('>> ' + s); await dev.transferOut(epOut, new TextEncoder().encode(s + '\r')); }
+async function textCmd(c) { buf = []; await send(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); return await readLine(); }
+async function dataCmd(c) {
+  buf = []; await send(c);
+  const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`);
+  const size = parseInt(await readLine(), 10); if (!(size > 0)) throw new Error('Bad size from tester');
+  log(`<< ${size} bytes`); return await readN(size);
 }
-async function send(cmd){
-  if(sw){const d=new TextEncoder().encode(cmd+'\r');log('>> '+cmd+'\\r (serial)');try{await sw.write(d);}catch(e){log('SEND ERROR: '+e.message);}return;}
-  const d=new TextEncoder().encode(cmd+'\r');
-  log('>> '+cmd+'\\r');
-  try{await dev.transferOut(epOut,d);}catch(e){log('SEND ERROR: '+e.message);}
+async function listProjects() {
+  const bytes = await dataCmd('RLP');
+  const { records } = await FlukeAvro.readContainer(bytes);
+  const list = records[0].data.projectList || [];
+  $('projects').innerHTML = list.length ? list.map((p, i) => `<button data-i="${i}">${esc(p.projectName)}<small>Job ${esc(p.projectCode)} · ${esc(p.projectDescription?.status || '')}</small></button>`).join('') : '<span class="hint">No jobs on the tester.</span>';
+  $('projects').querySelectorAll('button').forEach(b => b.onclick = () => readProject(list[+b.dataset.i]));
+  status(`Connected. ${list.length} job(s) on the tester — tap one to load it.`, 'ok');
 }
-$('bConnect').onclick=connect;
-$('bSerial').onclick=()=>{if(!navigator.serial){log('Web Serial is not available in this browser.');status('Serial not available','bad');return;}serialConnect();};
-$('bId').onclick=()=>send('ID');
-$('bList').onclick=()=>send('RLP');
-$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logEl.textContent);status('Log copied — paste it into the chat','ok');}catch(e){const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);status('Select-all done — copy it manually','on');}};
+async function readProject(p) {
+  try {
+    status('Reading ' + p.projectName + '…', 'on');
+    const bytes = await dataCmd('QRP ' + p.projectCode);
+    await loadBytes(bytes, p.projectName + '_' + p.projectCode + '.F167x');
+  } catch (e) { log('ERROR ' + e.message); status('Could not read job: ' + e.message, 'bad'); }
+}
+
+/* ---------- load + render ---------- */
+let current = null, rawBytes = null, rawName = 'job.F167x';
+async function loadBytes(bytes, name) {
+  const { records } = await FlukeAvro.readContainer(bytes);
+  const proj = records[0].data.projects ? records[0].data.projects[0] : null;
+  if (!proj) throw new Error('That file is a job list, not a single job.');
+  const ver = records[0].data.version || ''; const serial = ver.split(',')[5]; if (serial && !$('sSerial').value) { $('sSerial').value = serial; saveSet(); }
+  current = proj; rawBytes = bytes; rawName = name;
+  if (!$('sCert').value) $('sCert').value = proj.projectCode;
+  render();
+  $('bPrint').disabled = false; $('bSave').disabled = false;
+  status('Loaded ' + proj.projectName + '. Check the sheets below, tap any box to edit, then Print / save PDF.', 'ok');
+}
+$('fileIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { await loadBytes(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status('Could not open file: ' + err.message, 'bad'); }
+};
+
+const ED = 'contenteditable="true"';
+const cell = (v, cls = '') => `<td class="${cls}" ${ED}>${esc(v)}</td>`;
+function header(cert, page, total) {
+  return `<div class="shead"><div class="brand">MSF</div><div class="stitle">ELECTRICAL INSTALLATION CERTIFICATE</div><div class="certno">Certificate No. <span ${ED}>${esc(cert)}</span></div></div>`;
+}
+function pageDetails(b, rows, cert, startNo, pg) {
+  const i = b.info;
+  return `<section class="sheet">${header(cert)}
+  <div class="band2">SCHEDULE OF CIRCUIT DETAILS</div>
+  <div class="hdr">
+    <div><b>DB/CU reference</b><span ${ED}>${esc(i.name)}</span></div><div><b>Location</b><span ${ED}>${esc(i.location || i.name)}</span></div><div><b>Supplied from</b><span ${ED}>${esc(i.suppliedFrom)}</span></div>
+    <div><b>Distribution circuit OCPD: BS(EN)</b><span ${ED}>${esc(i.ocpdBs)}</span></div><div><b>Type</b><span ${ED}>${esc(i.ocpdType)}</span></div><div><b>Rating/Setting (A)</b><span ${ED}>${esc(i.ocpdRating)}</span></div>
+    <div><b>SPD Type(s)</b><span ${ED}>T2</span></div><div><b>RCD BS(EN)</b><span ${ED}>N/A</span></div><div><b>Rated residual operating current (mA)</b><span ${ED}>N/A</span></div>
+  </div>
+  <div class="band2">CIRCUIT DETAILS</div>
+  <table class="f"><thead>
+    <tr><th rowspan="3" class="v">Circuit number</th><th rowspan="3" style="width:250px">Phase and Way, Circuit description, Column/Sign/Lantern<br>Asset No.</th><th colspan="5">Conductor details</th><th colspan="6">Overcurrent protective device</th><th colspan="4">RCD</th></tr>
+    <tr><th rowspan="2" class="v">Type of wiring</th><th rowspan="2" class="v">Reference method</th><th rowspan="2" class="v">Number of points served</th><th colspan="2">csa</th><th rowspan="2" class="v">BS (EN)</th><th rowspan="2" class="v">Type</th><th rowspan="2" class="v">Rating (A)</th><th rowspan="2" class="v">Breaking capacity (kA)</th><th rowspan="2" class="v">Maximum permitted Zs (Ω)</th><th rowspan="2" class="v">Disconnection time (s)</th><th rowspan="2" class="v">BS (EN)</th><th rowspan="2" class="v">Type</th><th rowspan="2" class="v">IΔn (mA)</th><th rowspan="2" class="v">Rating (A)</th></tr>
+    <tr><th class="v">Live (mm²)</th><th class="v">CPC (mm²)</th></tr></thead><tbody>
+    ${pad(rows).map((r, k) => r ? `<tr><td>${startNo + k}</td>${cell(r.desc, 'l')}${cell(r.wiring)}${cell(r.ref)}${cell(r.points)}${cell(r.live)}${cell(r.cpc)}${cell(r.ocpdBs)}${cell(r.ocpdType)}${cell(r.rating)}${cell(r.bc)}${cell(r.maxZs)}${cell(r.disc)}${cell(r.rcdBs)}${cell(r.rcdType)}${cell(r.rcdIdn)}${cell(r.rcdRating)}</tr>`
+      : `<tr><td>&nbsp;</td>${'<td ' + ED + '></td>'.repeat(16)}</tr>`).join('')}
+  </tbody></table>
+  <div class="sfoot"><span>A Thermoplastic insulated/sheathed cables · B Thermoplastic cables in metallic conduit · C Thermoplastic cables in non-metallic conduit · O Other</span><span>SCHEDULE OF CIRCUIT DETAILS ${pg}</span></div></section>`;
+}
+function pageResults(b, rows, cert, startNo, pg) {
+  const i = b.info;
+  const fl = (v, bad) => `<td class="${bad ? 'fail' : ''}" ${ED}>${esc(v)}</td>`;
+  return `<section class="sheet">${header(cert)}
+  <div class="band2">SCHEDULE OF TEST RESULTS</div>
+  <div class="hdr">
+    <div><b>DB/CU reference</b><span ${ED}>${esc(i.name)}</span></div><div><b>Zdb (Ω)</b><span class="${i.zdbFail ? 'fail' : ''}" ${ED}>${esc(i.zdb)}</span></div><div><b>Calibration expiry</b><span ${ED}>${esc($('sCal').value)}</span></div>
+    <div><b>Correct polarity</b><span ${ED}>${esc(i.polarity)}</span></div><div><b>Ipf (kA)</b><span ${ED}>${esc(i.ipf)}</span></div><div><b>Multifunction</b><span ${ED}>${esc($('sSerial').value)}</span></div>
+    <div><b>Phase sequence</b><span ${ED}>N/A</span></div><div><b>Operational status confirmed</b><span ${ED}>✓</span></div><div><b>Tested by</b><span ${ED}>${esc($('sBy').value)}</span></div>
+  </div>
+  <div class="band2">TEST RESULTS</div>
+  <table class="f"><thead>
+    <tr><th rowspan="2" class="v">Circuit number</th><th colspan="2">Continuity</th><th colspan="4">Insulation resistance (MΩ)</th><th rowspan="2" class="v">Polarity</th><th rowspan="2" class="v">Earth electrode resistance (Ω)</th><th rowspan="2" class="v">Measured voltage (V)</th><th>Zs (Ω)</th><th colspan="2">RCD</th><th>AFDD</th><th rowspan="2" style="width:330px">Remarks, include details of circuits and/or installed equipment vulnerable to damage when testing</th></tr>
+    <tr><th class="v">(R1 + R2) (Ω)</th><th class="v">R2 (Ω)</th><th class="v">Test voltage (V)</th><th class="v">Live - Neutral</th><th class="v">Live - Earth</th><th class="v">Neutral - Earth</th><th class="v">Maximum measured</th><th class="v">Disconnection time (ms)</th><th class="v">Test button operation</th><th class="v">Test button (if available)</th></tr>
+  </thead><tbody>
+    ${pad(rows).map((r, k) => r ? `<tr><td>${startNo + k}</td>${fl(r.r1r2, r.r1r2Fail)}${cell(r.r2)}${cell(r.tv)}${fl(r.irLN, r.irFail)}${fl(r.irLE, r.irFail)}${cell(r.irNE)}${cell(r.polarity)}${cell(r.earthRes)}${cell(r.voltage)}${fl(r.zs, r.zsFail)}${fl(r.rcdTime, r.rcdFail)}${cell(r.testBtn)}${cell(r.afdd)}${cell(r.remarks, 'l')}</tr>`
+      : `<tr><td>&nbsp;</td>${'<td ' + ED + '></td>'.repeat(14)}</tr>`).join('')}
+  </tbody></table>
+  <div class="sfoot"><span>D Thermoplastic cables in metallic trunking · E Thermoplastic cables in non-metallic trunking · F Thermoplastic SWA · G Thermosetting SWA</span><span>SCHEDULE OF TEST RESULTS ${pg}</span></div></section>`;
+}
+const PER = 17;
+function pad(rows) { const out = rows.slice(); while (out.length < PER) out.push(null); return out; }
+function render() {
+  const m = FlukeModel.build(current, { disconnection: $('sDisc').value, wiring: $('sWiring').value, refMethod: $('sRef').value, breakingCap: $('sBc').value });
+  const cert = $('sCert').value;
+  let html = '', fails = [], total = 0;
+  m.boards.forEach(b => {
+    total += b.rows.length;
+    b.rows.forEach(r => { if (r.zsFail || r.r1r2Fail || r.irFail || r.rcdFail) fails.push(b.info.name + ' ' + r.desc); });
+    for (let s = 0; s < b.rows.length; s += PER) {
+      const chunk = b.rows.slice(s, s + PER), pg = b.rows.length > PER ? `(${s / PER + 1} of ${Math.ceil(b.rows.length / PER)})` : '';
+      html += pageDetails(b, chunk, cert, s + 1, pg) + pageResults(b, chunk, cert, s + 1, pg);
+    }
+  });
+  $('sheets').innerHTML = html || '<p class="hint">This job has no circuits yet.</p>';
+  $('summary').innerHTML = `<span class="chip">${esc(m.name)} · job ${esc(m.code)}</span><span class="chip">${m.boards.length} board(s), ${total} line(s)</span>` +
+    (fails.length ? `<span class="chip bad">${fails.length} reading(s) failed: ${esc(fails.join(', '))}</span>` : '<span class="chip">No failed readings</span>');
+}
+$('bConnect').onclick = connect;
+$('bPrint').onclick = () => { try { window.print(); } catch (e) { status('Use Chrome menu → Share → Print', 'bad'); } };
+$('bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rawBytes])); a.download = rawName; a.click(); };
 }
 </script>
 </body>
