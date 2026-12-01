@@ -2,7 +2,7 @@
 (function (g) {
   // Devices offered in the app. bsEN strings match what the tester/TruTest use.
   const DEVICES = {
-    '88-2': { label: 'BS 88-2 fuse (gG)', bsEN: 'BS 88 (gG) Pt2/6', typeUk: '', short: '88-2', type: 'gG' },
+    '88-2': { label: 'BS 88-2 fuse (gG)', bsEN: 'BS 88 (gG) P2/6', typeUk: '', short: '88-2', type: 'gG' },
     '60898-B': { label: 'MCB Type B (BS EN 60898)', bsEN: 'BS EN 60898', typeUk: 'B', short: '60898', type: 'B' },
     '60898-C': { label: 'MCB Type C (BS EN 60898)', bsEN: 'BS EN 60898', typeUk: 'C', short: '60898', type: 'C' },
     '60898-D': { label: 'MCB Type D (BS EN 60898)', bsEN: 'BS EN 60898', typeUk: 'D', short: '60898', type: 'D' },
@@ -42,7 +42,7 @@
       particulars: { distributor: true, electrode: false, electrodeType: '', electrodeLocation: '', ra: '', maxDemand: '', earthMat: 'Copper', earthCsa: '16', bondMat: 'Copper', bondCsa: '10', bonds: '' },
       mainSwitch: { location: 'Feeder Pillar', bs: '60947-2', poles: '', rating: '', voltage: '230', device: 'MCCB', setting: '', bc: '' },
       inspections: { '1.0': '✓', '2.0': 'N/A', '3.0': '✓', '4.0': '✓', '5.0': '✓', '6.0': '✓', '7.0': '✓', '8.0': '✓', '9.0': '✓', '10.0': '✓', '11.0': '✓', '12.0': 'N/A', '13.0': '✓', '14.0': 'N/A' },
-      comments: '', defaults: { disc: '0.4', wiring: 'G', ref: 'D', bc: '80' },
+      comments: '', sendMode: 'points', defaults: { disc: '0.4', wiring: 'G', ref: 'D', bc: '80' },
       boards: [], results: null, resultsAt: null, sentAt: null
     };
   }
@@ -55,6 +55,30 @@
   const slots = list => list.map(([f, c]) => ({ function: f, templateColumnName: c, results: [] }));
   const addr = (street, city, pc, person, phone) => ({ addressId: '', street: street || '', city: city || '', postalCode: pc || '', country: 'UK', gpsData: '', contactPerson: person || '', email: '', phone: phone || '', fax: '' });
   const pdev = (devKey, rating, bc, zs) => { const d = DEVICES[devKey] || DEVICES.other; return { protectiveDeviceRoe: { typeRoe: '', nrOfPhases: '', currentRating: '' }, protectiveDeviceUk: { typeUk: d.typeUk, ratedCurrent: String(rating || ''), bsEN: d.bsEN, breakingCap: String(bc || ''), maxPermittedZs: String(zs || '') } }; };
+
+  const refQ = r => /^\d{1,2}\.\d{1,2}$/.test(String(r || '')) ? String(r) : '';
+  function circuitFor(job, w, code, name, desc, pts) {
+    return {
+      code: String(code), name: String(name).slice(0, 20), circuitId: '', lastUpdateTimestamp: 0,
+      circuitDescription: {
+        circuitNumber: String(code), locationTagCircuit: { locationTagName: '', locationTagDescription: '' },
+        protectiveDevice: pdev(w.dev, w.rating, w.bc, w.maxZs),
+        rcd: { rcdRoe: { typeRoe: '', nominalCurrent: '', nominalTripCurrent: '' }, rcdUk: { bsEN: w.rcdBs || '', typeUk: w.rcdType || '', rating: w.rcdRating || '', rcdIdeltaN: w.rcdIdn || '' } },
+        conductor: { conductorRoe: { typeRoe: '', numberOfWires: '', cpcMm2: '' }, conductorUk: { typeUk: /^[A-H]$/.test(w.wiring || '') ? w.wiring : '', refMethod: refQ(w.ref), numberOfPoints: String(pts || ''), liveMm2: String(w.live || ''), cpcMm2: String(w.cpc || '') } },
+        description: String(desc || '').slice(0, 40)
+      },
+      circuitTextNotes: [], circuitTests: [], testPoints: []
+    };
+  }
+  // mode 'points': ways as circuits with columns as test points. mode 'circuits': one circuit per column/sign, named "way-point".
+  function circuitsFor(job, b) {
+    if (job.sendMode === 'circuits') {
+      const out = []; let n = 1;
+      b.ways.forEach(w => { const pts = w.points.length ? w.points : [{ name: '' }]; pts.forEach(p => { out.push(circuitFor(job, w, n++, p.name ? `${w.name}-${p.name}` : w.name, w.desc, 1)); }); });
+      return out;
+    }
+    return b.ways.map((w, wi) => { const c = circuitFor(job, w, wi + 1, w.name, w.desc, w.points.length); c.testPoints = w.points.map((p, pi) => ({ code: String(pi + 1), name: String(p.name).slice(0, 20), testPointId: '', lastUpdateTimestamp: 0, testPointTextNotes: [], testPointTests: [] })); return c; });
+  }
   const CERT_TYPE = { EIC: 'Installation', EICR: 'Condition report', MW: 'Minor works' };
 
   function toProject(job) {
@@ -70,24 +94,13 @@
         code: String(bi + 1), name: b.name, distributionBoardId: '', lastUpdateTimestamp: 0,
         distributionBoardDescription: { distributionNumber: '', suppliedFrom: b.suppliedFrom || '', systemType: b.system || 'TN-C-S', nrOfPhases: b.phases || '1-phase 2-wires', distributionBoardProtectiveDevice: pdev(b.dev, b.rating, b.bc, b.maxZs || maxZs(b.dev, b.rating, '0.4')), locationTagDistributionBoard: { locationTagName: b.location || '', locationTagDescription: '' } },
         spd: { T1: /T1/.test(b.spd || ''), T2: /T2/.test(b.spd || ''), T3: /T3/.test(b.spd || '') },
-        distributionBoardTextNotes: [], distributionBoardTests: slots(DB_TESTS),
-        circuits: b.ways.map((w, wi) => ({
-          code: String(wi + 1), name: String(w.name), circuitId: '', lastUpdateTimestamp: 0,
-          circuitDescription: {
-            circuitNumber: String(wi + 1), locationTagCircuit: { locationTagName: '', locationTagDescription: '' },
-            protectiveDevice: pdev(w.dev, w.rating, w.bc, w.maxZs),
-            rcd: { rcdRoe: { typeRoe: '', nominalCurrent: '', nominalTripCurrent: '' }, rcdUk: { bsEN: w.rcdBs || '', typeUk: w.rcdType || '', rating: w.rcdRating || '', rcdIdeltaN: w.rcdIdn || '' } },
-            conductor: { conductorRoe: { typeRoe: '', numberOfWires: '', cpcMm2: '' }, conductorUk: { typeUk: w.wiring || '', refMethod: w.ref || '', numberOfPoints: String(w.points.length || ''), liveMm2: String(w.live || ''), cpcMm2: String(w.cpc || '') } },
-            description: w.desc || ''
-          },
-          circuitTextNotes: [], circuitTests: slots(CT_TESTS),
-          testPoints: w.points.map((p, pi) => ({ code: String(pi + 1), name: String(p.name), testPointId: '', lastUpdateTimestamp: 0, testPointTextNotes: [], testPointTests: slots(CT_TESTS) }))
-        }))
+        distributionBoardTextNotes: [], distributionBoardTests: [],
+        circuits: circuitsFor(job, b)
       }))
     };
   }
   async function toProjectFile(job) {
-    const rec = { data: { version: 'TesterEIC,1.0', projects: [toProject(job)] } };
+    const rec = { data: { version: '1.0.0', projects: [toProject(job)] } };
     return g.FlukeAvro.writeContainer(g.FLUKE_SCHEMA, [rec]);
   }
   // Parse "1.7, 1.1, S1" into points

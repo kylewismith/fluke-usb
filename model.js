@@ -49,9 +49,10 @@
       const pd = (cd.protectiveDevice || {}).protectiveDeviceUk || {};
       const rcd = (cd.rcd || {}).rcdUk || {};
       const cu = (cd.conductor || {}).conductorUk || {};
-      const way = c.name || cd.circuitNumber || c.code || String(ci + 1);
+      let way = c.name || cd.circuitNumber || c.code || String(ci + 1), splitPt = null;
+      const mm = String(way).match(/^([^-\s]+)-(.+)$/); if (mm && !(c.testPoints || []).length) { way = mm[1]; splitPt = mm[2]; }
       const ct = c.circuitTests || [];
-      const points = (c.testPoints && c.testPoints.length) ? c.testPoints : [null];
+      const points = (c.testPoints && c.testPoints.length) ? c.testPoints : [splitPt ? { name: splitPt, testPointTests: ct, testPointTextNotes: [] } : null];
       points.forEach(tp => {
         const tt = tp ? tp.testPointTests : ct;
         const pick = col => first(tt, col) || first(ct, col);

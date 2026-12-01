@@ -117,6 +117,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
   <section class="band noprint" id="tBoards"></section>
   <section class="band noprint" id="tTester">
     <div class="msg" id="tMsg">Connect the tester, then send this job to it before testing. After testing, pull the results back.</div>
+    <label style="max-width:520px;margin-bottom:10px">How columns/signs go onto the tester<select id="sendMode"><option value="points">Each way as a circuit, columns/signs as test points under it</option><option value="circuits">Each column/sign as its own circuit (backup option)</option></select></label>
     <div class="bar"><button class="main" id="bSend">Send job to tester</button><button class="main" id="bPull">Pull results from tester</button>
       <label class="filebtn">Load results file (Fluke Connect)<input type="file" id="fResults" accept=".F167x,.f167x,application/octet-stream"></label>
       <button id="bTesterFile">Save tester file</button></div>
@@ -295,13 +296,15 @@ async function writeProject(bytes) {
   if (res === '0') return;
   if (res === '9') throw new Error('A job with this number is already on the tester. Change the tester job number in Setup.');
   if (res === '8') throw new Error('Tester memory is full.');
-  throw new Error('Tester refused the job (code ' + res + ').');
+  throw new Error('Tester refused the job (code ' + res + ').' + (job.sendMode !== 'circuits' ? ' Try switching “How columns/signs go onto the tester” to the backup option and send again.' : ''));
 }
 
 /* ---------------- tester tab ---------------- */
 function renderTester() {
+  $('sendMode').value = job.sendMode || 'points';
   $('onTester').innerHTML = testerList ? (testerList.length ? testerList.map(p => { const me = String(p.projectCode) === String(job.code); return `<div>${me ? '<b>→ ' : ''}${esc(p.projectName)} · job ${esc(p.projectCode)} · ${esc(p.projectDescription?.status || '')}${me ? ' (this job)</b>' : ''}</div>`; }).join('') : 'No jobs on the tester.') : 'Connect to see them.';
 }
+$('sendMode').onchange = () => { job.sendMode = $('sendMode').value; persist(); };
 $('bSend').onclick = async () => {
   try {
     if (!job.boards.some(b => b.ways.length)) throw new Error('Add a board and at least one way first (Boards tab).');
