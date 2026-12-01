@@ -1,0 +1,15 @@
+{
+  "kind": "tester-eic-job", "certType": "EIC",
+  "name": "Netherfield Sawley FP2", "code": "300702", "certNo": "",
+  "install": { "address": "Netherfield, Sawley (S278)", "extent": "New feeder pillar P-FP2 supplying street lighting columns 2.1-2.23 and illuminated signs S6-S11", "type": "New installation" },
+  "defaults": { "disc": "0.4", "wiring": "G", "ref": "D", "bc": "80" },
+  "boards": [{
+    "name": "P-FP2", "location": "Feeder pillar FP2", "suppliedFrom": "DNO (unmetered)", "dev": "other", "rating": "", "spd": "T2",
+    "ways": [
+      { "name": "1", "dev": "88-2", "rating": "16", "live": "16", "cpc": "16", "desc": "Cols 2.8-2.1, signs S8, S6, S7 on 6mm spur from 2.2 (384m)", "points": ["2.8", "2.7", "2.6", "2.5", "2.4", "2.3", "2.2", "S8", "S6", "S7", "2.1"] },
+      { "name": "2", "dev": "88-2", "rating": "16", "live": "16", "cpc": "16", "desc": "Cols 2.09-2.23 (635m)", "points": ["2.09", "2.13", "2.15", "2.17", "2.19", "2.21", "2.23"] },
+      { "name": "3", "dev": "88-2", "rating": "16", "live": "16", "cpc": "16", "desc": "Cols 2.12-2.22, signs S10, S11, S9 on 6mm spur from 2.22 (583m)", "points": ["2.12", "2.14", "2.16", "2.18", "2.20", "2.22", "S10", "S11", "S9"] },
+      { "name": "4", "dev": "88-2", "rating": "16", "live": "16", "cpc": "16", "desc": "Cols 2.10, 2.11 (73m)", "points": ["2.10", "2.11"] }
+    ]
+  }]
+}
