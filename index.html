@@ -36,7 +36,8 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
   <p>Plug the tester into this phone with a USB-C cable, switch it on, then press Connect. This page only asks the tester who it is and lists its projects. It never writes or deletes anything.</p>
   <div class="lamp"><div class="dot" id="dot"></div><div id="status">Not connected</div></div>
   <div class="btns">
-    <button class="main" id="bConnect">Connect</button>
+    <button class="main" id="bConnect">Connect (USB)</button>
+    <button class="main" id="bSerial">Connect (Serial)</button>
     <button id="bId" disabled>Check tester (ID)</button>
     <button id="bList" disabled>List projects (RLP)</button>
     <button id="bCopy">Copy log</button>
@@ -56,6 +57,7 @@ const txt=b=>Array.from(b,x=>x===13?'\\r':x===10?'\\n':(x>=32&&x<127?String.from
 
 log('Browser: '+navigator.userAgent);
 log('WebUSB available: '+(!!navigator.usb));
+log('Web Serial available: '+(!!navigator.serial));
 if(!navigator.usb){status('USB not available in this browser','bad');log('This page needs Chrome on Android (or desktop Chrome/Edge).');}
 
 async function connect(){
@@ -99,12 +101,29 @@ async function readLoop(){
     }catch(e){log('Read stopped: '+e.message);reading=false;status('Disconnected','bad');}
   }
 }
+let sp=null,sw=null;
+async function serialConnect(){
+  try{
+    status('Choose the tester in the list…','on');
+    sp=await navigator.serial.requestPort({});
+    const info=sp.getInfo?sp.getInfo():{};
+    log('Serial port chosen: '+JSON.stringify(info));
+    await sp.open({baudRate:115200});
+    log('Serial port open');
+    sw=sp.writable.getWriter();
+    (async()=>{const r=sp.readable.getReader();try{while(true){const {value,done}=await r.read();if(done)break;if(value&&value.length){const b=value;log('<< '+b.length+' bytes: '+txt(b.slice(0,400))+(b.length>400?' …':''));if(b.length<=64)log('   hex: '+hex(b));}}}catch(e){log('Serial read stopped: '+e.message);status('Disconnected','bad');}})();
+    status('Connected — press Check tester','ok');
+    $('bId').disabled=false;$('bList').disabled=false;
+  }catch(e){log('SERIAL ERROR: '+e.name+': '+e.message);status('Could not connect','bad');}
+}
 async function send(cmd){
+  if(sw){const d=new TextEncoder().encode(cmd+'\r');log('>> '+cmd+'\\r (serial)');try{await sw.write(d);}catch(e){log('SEND ERROR: '+e.message);}return;}
   const d=new TextEncoder().encode(cmd+'\r');
   log('>> '+cmd+'\\r');
   try{await dev.transferOut(epOut,d);}catch(e){log('SEND ERROR: '+e.message);}
 }
 $('bConnect').onclick=connect;
+$('bSerial').onclick=()=>{if(!navigator.serial){log('Web Serial is not available in this browser.');status('Serial not available','bad');return;}serialConnect();};
 $('bId').onclick=()=>send('ID');
 $('bList').onclick=()=>send('RLP');
 $('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logEl.textContent);status('Log copied — paste it into the chat','ok');}catch(e){const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);status('Select-all done — copy it manually','on');}};
