@@ -271,12 +271,12 @@ async function connect() {
     await refreshList();
   } catch (e) { log('ERROR ' + e.name + ': ' + e.message); conn('Could not connect: ' + e.message, 'bad'); }
 }
-async function readLoop() { while (reading && dev) { try { const r = await dev.transferIn(epIn, 16384); if (r.data && r.data.byteLength) { buf.push(...new Uint8Array(r.data.buffer)); waiters.splice(0).forEach(f => f()); } } catch (e) { reading = false; dev = null; log('read stopped: ' + e.message); conn('Tester disconnected', 'bad'); } } }
+async function readLoop() { while (reading && dev) { try { const r = await dev.transferIn(epIn, 16384); if (r.data && r.data.byteLength) { buf.push(...new Uint8Array(r.data.buffer)); waiters.splice(0).forEach(f => f()); } } catch (e) { reading = false; log('read stopped: ' + e.name + ': ' + e.message); conn('Tester disconnected — unplug, replug and press Connect', 'bad'); waiters.splice(0).forEach(f => f()); } } }
 const waitData = ms => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('No reply from tester')), ms); waiters.push(() => { clearTimeout(t); res(); }); });
 async function readLine(ms = 8000) { for (;;) { const i = buf.indexOf(13); if (i >= 0) { const s = new TextDecoder().decode(new Uint8Array(buf.splice(0, i + 1)).slice(0, -1)); return s.replace(/^\n/, ''); } await waitData(ms); } }
 async function readN(n, ms = 20000) { while (buf.length < n) await waitData(ms); return new Uint8Array(buf.splice(0, n)); }
-async function sendTxt(s) { log('>> ' + s); await dev.transferOut(epOut, new TextEncoder().encode(s + '\r')); }
-const need = () => { if (!dev || !reading) throw new Error('Connect the tester first (button at the top).'); };
+async function sendTxt(s) { need(); log('>> ' + s); await dev.transferOut(epOut, new TextEncoder().encode(s + '\r')); }
+const need = () => { if (!dev || !reading) throw new Error('The tester is not connected (or the connection dropped). Unplug and replug it, press Connect tester, then try again.'); };
 async function textCmd(c) { buf = []; await sendTxt(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); return readLine(); }
 async function dataCmd(c) { need(); buf = []; await sendTxt(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); const size = parseInt(await readLine(), 10); if (!(size > 0)) throw new Error('Bad size from tester'); log(`<< ${size} bytes`); return readN(size); }
 async function refreshList() {
@@ -290,7 +290,7 @@ async function writeProject(bytes) {
   need(); buf = []; await sendTxt('QWP ' + bytes.length);
   const ack = await readLine(); if (ack !== '0') throw new Error(ack === '9' ? 'A job with this number is already on the tester.' : ack === '8' ? 'Tester memory is full.' : `Tester answered ${ack}.`);
   await new Promise(r => setTimeout(r, 200));
-  for (let i = 0; i < bytes.length; i += 16384) await dev.transferOut(epOut, bytes.subarray(i, i + 16384));
+  for (let i = 0; i < bytes.length; i += 16384) { need(); const r = await dev.transferOut(epOut, bytes.subarray(i, i + 16384)); log(`>> chunk ${i}-${i + r.bytesWritten} ${r.status}`); }
   log(`>> ${bytes.length} bytes of job data`);
   const res = await readLine(30000); log('<< ' + res);
   if (res === '0') return;

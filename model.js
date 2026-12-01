@@ -66,7 +66,7 @@
         const rcdFitted = !!(rcd.bsEN || rcd.rcdIdeltaN || rcd.rating);
         rows.push({
           way, desc: (`${way}L1 ` + (tp ? ((kind === 'Column' || kind === 'Sign') ? `${kind} ${name}` : name) : (cd.description || ''))).trim(), isEarth,
-          wiring: cu.typeUk || opts.wiring || '', ref: cu.refMethod || opts.refMethod || '', points: tp ? '1' : (cu.numberOfPoints || ''),
+          wiring: cu.typeUk || opts.wiring || '', ref: cu.refMethod || opts.refMethod || '', points: (tp || splitPt) ? '1' : (cu.numberOfPoints || ''),
           live: cu.liveMm2 || '', cpc: cu.cpcMm2 || '',
           ocpdBs: bsShort(pd.bsEN), ocpdType: /88/.test(pd.bsEN || '') ? 'gG' : (pd.typeUk || ''), rating: pd.ratedCurrent || '',
           bc: pd.breakingCap || opts.breakingCap || '', maxZs: pd.maxPermittedZs || '', disc: opts.disconnection || '',

@@ -53,19 +53,20 @@
   const DB_TESTS = [['Loop No Trip', 'Zdb'], ['Checkmark', 'Correct Polarity'], ['Checkmark', 'Phase sequence'], ['Checkmark', 'Correct SPD'], ['Other', 'Other']];
   const CT_TESTS = [['Continuity', 'R1 (Line)'], ['Continuity', 'Rn (Neutral)'], ['Continuity', 'R2 (CPC)'], ['Continuity', '(R1 + R2)'], ['Continuity', '(R2)'], ['Insulation Resistance', 'Live - Live'], ['Insulation Resistance', 'Live - Earth'], ['Checkmark', 'Correct Polarity'], ['Loop No Trip', 'Zs'], ['RCD Time', 'Disconnection Time'], ['Checkmark', 'Test button'], ['AFDD', 'AFDD test button'], ['Other', 'Other']];
   const slots = list => list.map(([f, c]) => ({ function: f, templateColumnName: c, results: [] }));
-  const addr = (street, city, pc, person, phone) => ({ addressId: '', street: street || '', city: city || '', postalCode: pc || '', country: 'UK', gpsData: '', contactPerson: person || '', email: '', phone: phone || '', fax: '' });
+  const addr = (street, city, pc, person, phone) => ({ addressId: '', street: street || '', city: city || '', postalCode: pc || '', country: '', gpsData: '', contactPerson: person || '', email: '', phone: phone || '', fax: '' });
   const pdev = (devKey, rating, bc, zs) => { const d = DEVICES[devKey] || DEVICES.other; return { protectiveDeviceRoe: { typeRoe: '', nrOfPhases: '', currentRating: '' }, protectiveDeviceUk: { typeUk: d.typeUk, ratedCurrent: String(rating || ''), bsEN: d.bsEN, breakingCap: String(bc || ''), maxPermittedZs: String(zs || '') } }; };
 
+  const QDESC = ['Equipment: single phase', 'Equipment: three phase', 'Sub-main: single phase', 'Sub-main: three phase', 'Garage', 'Shower', 'Lighting', 'Power - radial', 'Power - ring', 'Water heater', 'SPARE'];
   const refQ = r => /^\d{1,2}\.\d{1,2}$/.test(String(r || '')) ? String(r) : '';
   function circuitFor(job, w, code, name, desc, pts) {
     return {
       code: String(code), name: String(name).slice(0, 20), circuitId: '', lastUpdateTimestamp: 0,
       circuitDescription: {
         circuitNumber: String(code), locationTagCircuit: { locationTagName: '', locationTagDescription: '' },
-        protectiveDevice: pdev(w.dev, w.rating, w.bc, w.maxZs),
+        protectiveDevice: pdev(w.dev, w.rating, '', w.maxZs),
         rcd: { rcdRoe: { typeRoe: '', nominalCurrent: '', nominalTripCurrent: '' }, rcdUk: { bsEN: w.rcdBs || '', typeUk: w.rcdType || '', rating: w.rcdRating || '', rcdIdeltaN: w.rcdIdn || '' } },
-        conductor: { conductorRoe: { typeRoe: '', numberOfWires: '', cpcMm2: '' }, conductorUk: { typeUk: /^[A-H]$/.test(w.wiring || '') ? w.wiring : '', refMethod: refQ(w.ref), numberOfPoints: String(pts || ''), liveMm2: String(w.live || ''), cpcMm2: String(w.cpc || '') } },
-        description: String(desc || '').slice(0, 40)
+        conductor: { conductorRoe: { typeRoe: '', numberOfWires: '', cpcMm2: '' }, conductorUk: { typeUk: /^[A-H]$/.test(w.wiring || '') ? w.wiring : '', refMethod: refQ(w.ref), numberOfPoints: '', liveMm2: String(w.live || ''), cpcMm2: String(w.cpc || '') } },
+        description: QDESC.includes(desc) ? desc : ''
       },
       circuitTextNotes: [], circuitTests: [], testPoints: []
     };
@@ -83,16 +84,16 @@
 
   function toProject(job) {
     return {
-      projectCode: String(job.code), projectName: (job.name || job.install.address || 'Job').slice(0, 40), projectId: '',
+      projectCode: String(job.code), projectName: String(job.name || 'Job').replace(/[^\w .\-]/g, '').slice(0, 30), projectId: '',
       inspectionTemplateReference: 'BS7671-2022', region: 'United_Kingdom',
       creationDate: job.created || Date.now(), lastUpdateTimestamp: 0, lastUpdateMeasurementTimestamp: 0,
       projectDescription: { projectDescriptionId: '', certificateType: CERT_TYPE[job.certType] || 'Installation', status: 'Open', orderNo: job.certNo || '' },
-      client: { code: 'Default', name: (job.client.name || 'Default').slice(0, 40), clientId: '', lastUpdateTimestamp: 0, address: addr(job.client.address, '', job.client.postcode, '', job.client.phone) },
-      site: { code: 'Default', name: (job.name || 'Default').slice(0, 40), siteId: '', lastUpdateTimestamp: 0, address: addr(job.install.address, '', '', '', '') },
+      client: { code: 'Default', name: 'Default', clientId: '1', lastUpdateTimestamp: 0, address: addr('', '', '', '', '') },
+      site: { code: 'Default', name: 'Default', siteId: '1', lastUpdateTimestamp: 0, address: addr('', '', '', '', '') },
       visualChecks: { lastUpdateTimestamp: 0, predefined: [], custom: [] },
       distributionBoards: job.boards.map((b, bi) => ({
         code: String(bi + 1), name: b.name, distributionBoardId: '', lastUpdateTimestamp: 0,
-        distributionBoardDescription: { distributionNumber: '', suppliedFrom: b.suppliedFrom || '', systemType: b.system || 'TN-C-S', nrOfPhases: b.phases || '1-phase 2-wires', distributionBoardProtectiveDevice: pdev(b.dev, b.rating, b.bc, b.maxZs || maxZs(b.dev, b.rating, '0.4')), locationTagDistributionBoard: { locationTagName: b.location || '', locationTagDescription: '' } },
+        distributionBoardDescription: { distributionNumber: '', suppliedFrom: String(b.suppliedFrom || '').replace(/[^\w .\-\/]/g, '').slice(0, 20), systemType: b.system || 'TN-C-S', nrOfPhases: b.phases || '1-phase 2-wires', distributionBoardProtectiveDevice: pdev(b.dev, b.rating, '', b.maxZs || maxZs(b.dev, b.rating, '0.4')), locationTagDistributionBoard: { locationTagName: '', locationTagDescription: '' } },
         spd: { T1: /T1/.test(b.spd || ''), T2: /T2/.test(b.spd || ''), T3: /T3/.test(b.spd || '') },
         distributionBoardTextNotes: [], distributionBoardTests: [],
         circuits: circuitsFor(job, b)
