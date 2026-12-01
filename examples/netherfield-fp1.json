@@ -1,0 +1,18 @@
+{
+  "kind": "tester-eic-job", "certType": "EIC",
+  "name": "Netherfield Sawley FP1", "code": "300701", "certNo": "",
+  "install": { "address": "Netherfield Lane, Sawley", "extent": "New feeder pillar FP1 supplying street lighting columns and signs (S278)", "type": "New installation" },
+  "defaults": { "disc": "0.4", "wiring": "G", "ref": "D", "bc": "80" },
+  "boards": [{
+    "name": "P-FP1", "location": "Feeder pillar FP1", "suppliedFrom": "DB1", "dev": "60898-B", "rating": "50", "spd": "T2",
+    "ways": [
+      { "name": "1", "live": "10", "cpc": "10", "desc": "Cols 1.7, 1.1 + signs S1-S3 (6mm spur)", "points": ["1.7", "1.1", "S1", "S2", "S3"] },
+      { "name": "2", "live": "10", "cpc": "10", "points": ["1.9", "1.2"] },
+      { "name": "3", "live": "10", "cpc": "10", "desc": "Cols 1.10, 1.4 + sign S5 (6mm spur)", "points": ["1.10", "1.4", "S5"] },
+      { "name": "4", "live": "10", "cpc": "10", "points": ["1.8", "1.3"] },
+      { "name": "5", "live": "10", "cpc": "10", "points": ["1.6"] },
+      { "name": "6", "live": "10", "cpc": "10", "points": ["1.5"] },
+      { "name": "7", "live": "6", "cpc": "6", "points": ["S4"] }
+    ]
+  }]
+}

@@ -3,126 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tester to EIC</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<title>Tester Certs</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: practical site tool, no fuss
-   IDEA: the MSF certificate itself, filled in on screen
-   PICTURE: the schedule sheets are the picture; controls sit above
-   COLOUR and TYPE: white, ink, MSF form lavender #dfe3f3 and blue #2b3f9e; Manrope + Calibri-like system for the sheet
-   LAYOUT: top bar, job panel, then A4 sheets that scroll sideways on a phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d23);--blue:#2b3f9e;--lav:#dfe3f3;--red:#c62828;--ok:#2f9e5b}
+/* VOICE: practical site tool, calm, big targets for gloved thumbs
+   IDEA: a job folder: jobs list, then tabs Setup / Boards / Tester / Certificate
+   PICTURE: the certificate sheets themselves; the job cards with status pills
+   COLOUR and TYPE: white/ink, MSF form lavender #dfe3f3 and blue #2b3f9e; Manrope
+   LAYOUT: single column on phone, sticky tab bar, sheets scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5a6470,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--panel:light-dark(#f5f7f9,#171d23);--blue:#2b3f9e;--lav:#dfe3f3;--red:#c62828;--ok:#2f9e5b;--amber:#f2b705}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-.band{padding:16px max(4vw,14px);max-width:1240px;margin:0 auto}
-h1{font-size:28px;line-height:1.1;margin:0 0 4px}
-p.lede{margin:0 0 12px;color:var(--mute)}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button,.filebtn{font:inherit;font-weight:700;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center}
-button.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.band{padding:14px max(4vw,14px);max-width:1240px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{font-size:24px;line-height:1.1;margin:0}h3{font-size:16px;margin:14px 0 6px}
+.mute{color:var(--mute)}.hint{font-size:13px;color:var(--mute)}
+button,.filebtn{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue)}button.warn{border-color:var(--red);color:var(--red)}
 button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,.filebtn:focus-within,input:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+button:focus-visible,.filebtn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .filebtn input{display:none}
-.lamp{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0}
-.dot{width:16px;height:16px;border-radius:50%;background:#8a949e;flex:none}.dot.ok{background:var(--ok)}.dot.on{background:#f2b705}.dot.bad{background:var(--red)}
-.projects{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.projects button{flex-direction:column;align-items:flex-start;font-weight:700}
-.projects small{font-weight:500;color:var(--mute)}
-details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 14px;margin:10px 0}
-summary{font-weight:700;cursor:pointer;min-height:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
-input{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-.summary{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
-.chip.bad{border-color:var(--red);color:var(--red);font-weight:700}
-.hint{font-size:13px;color:var(--mute)}
-#log{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto;margin:6px 0 0}
-.sheets{overflow-x:auto;padding:8px 0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.conn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.dot{width:14px;height:14px;border-radius:50%;background:#8a949e;flex:none}.dot.ok{background:var(--ok)}.dot.on{background:var(--amber)}.dot.bad{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);cursor:pointer;text-align:left;display:block;width:100%;font-weight:500}
+.card b{font-size:17px;display:block}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--line)}
+.pill.Sent{background:#fde9b0;color:#6b4e00}.pill.Tested{background:#cfeedd;color:#155c34}.pill.Complete{background:var(--blue);color:#fff}
+.tabs{display:flex;gap:4px;position:sticky;top:0;background:var(--bg);z-index:5;padding:8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:8px;min-height:40px;flex:none}.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0 0 12px;background:var(--panel)}
+legend{font-weight:800;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+label.inline{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+input,select,textarea{font:inherit;font-size:16px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0}
+textarea{min-height:70px}
+.ways{overflow-x:auto;margin-top:8px}
+.ways table{border-collapse:collapse;min-width:1000px;width:100%}
+.ways th{font-size:12px;color:var(--mute);text-align:left;padding:4px;font-weight:700}
+.ways td{padding:3px;vertical-align:top}.ways input,.ways select{min-height:40px;padding:5px 7px}
+.ways td.pts{min-width:220px}
+.zsauto{font-size:11px;color:var(--mute)}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;border:1px solid var(--line);background:var(--panel)}
+.msg.bad{border-color:var(--red)}.msg.ok{border-color:var(--ok)}
+#log{font:12px/1.4 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:160px;overflow:auto}
+.sigpad{border:1px dashed var(--mute);border-radius:8px;background:#fff;touch-action:none;width:100%;max-width:420px;height:120px;display:block}
+.sheets{overflow-x:auto;padding:6px 0 30px}
+[hidden]{display:none!important}
 /* ---- certificate sheets ---- */
-.sheet{width:1123px;min-height:794px;background:#fff;color:#000;margin:0 auto 18px;padding:18px 22px;font:11px/1.25 Calibri,Carlito,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}
+.sheet{width:1123px;min-height:794px;background:#fff;color:#000;margin:0 auto 18px;padding:16px 20px 26px;font:11px/1.25 Calibri,Carlito,Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.18);position:relative}
 .shead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
 .brand{font:800 34px/1 Manrope,sans-serif;color:var(--blue);letter-spacing:2px}
 .stitle{font:700 17px/1 Manrope,sans-serif}
-.certno{display:flex;gap:8px;align-items:center;font-size:12px}
-.certno span{border:1px solid #000;padding:4px 18px;min-width:120px;text-align:center}
-.band2{background:var(--lav);border:1px solid #000;text-align:center;font-weight:700;padding:2px}
-table.f{border-collapse:collapse;width:100%}
-table.f td,table.f th{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle}
-table.f th{background:var(--lav);font-weight:400}
+.certno{display:flex;gap:8px;align-items:center;font-size:12px}.certno span{border:1px solid #000;padding:4px 18px;min-width:120px;text-align:center}
+.band2{background:var(--lav);border:1px solid #000;text-align:center;font-weight:700;padding:2px;margin-top:-1px}
+.band3{border:1px solid #000;text-align:center;font-weight:700;padding:2px;margin-top:-1px}
+.decl{margin:0;border:1px solid #000;border-top:0;padding:3px 6px;text-align:center;font-size:10.5px}
+.row{border:1px solid #000;border-top:0;padding:4px 6px;text-align:center}.row.l{text-align:left}
+table.f{border-collapse:collapse;width:100%;margin-top:-1px}
+table.f td,table.f th{border:1px solid #000;padding:2px 4px;text-align:center;vertical-align:middle}
+table.f th{background:var(--lav);font-weight:400}table.f th.lav{font-weight:700}
+table.f .l{text-align:left}
 table.f th.v{writing-mode:vertical-rl;transform:rotate(180deg);height:128px;white-space:normal;line-height:1.1;font-size:10px;padding:2px 1px}
-table.f td.l{text-align:left}
-td.fail{background:#c62828;color:#fff;font-weight:700}
+table.sig{table-layout:fixed}table.sig td{height:30px}table.sig td:nth-child(1){width:80px}table.sig td:nth-child(2){width:200px}table.sig td:nth-child(3){width:60px}table.sig td:nth-child(4){width:120px}table.sig td:nth-child(5){width:130px}table.sig td:nth-child(7){width:140px}table.sig .lbl{background:var(--lav);width:70px}table.sig .sg{width:180px}table.sig .sg img{max-height:28px;max-width:170px}table.sig .role{width:120px;font-weight:700}
+td.lbl{background:var(--lav);white-space:nowrap}
+td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0}
+.bx{display:inline-block;background:#fff;border:1px solid #888;min-width:80px;padding:1px 6px;text-align:center;min-height:16px}
+.ck{display:inline-block;width:14px;height:14px;border:1px solid #000;text-align:center;line-height:13px;font-size:12px;background:#fff}
 .hdr{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:2px 18px;background:var(--lav);border:1px solid #000;border-top:0;padding:4px 8px}
 .hdr div{display:flex;gap:6px;align-items:center;justify-content:flex-end}
-.hdr b{font-weight:700}
-.hdr span{background:#fff;border:1px solid #888;min-width:90px;padding:1px 6px;text-align:center;min-height:16px}
-.sfoot{display:flex;justify-content:space-between;margin-top:4px;font-size:10px;border:1px solid #000;background:var(--lav);padding:2px 6px}
-[contenteditable]:focus{outline:2px solid #f2b705;background:#fff8d6}
+.cmt{border:1px solid #000;border-top:0;min-height:120px;padding:6px;text-align:left}
+.sfoot{margin-top:4px;font-size:10px;border:1px solid #000;background:var(--lav);padding:2px 6px}
+.pgno{position:absolute;right:22px;bottom:8px;font-size:11px}
+[contenteditable]:focus{outline:2px solid var(--amber);background:#fff8d6}
+@media(max-width:600px){h1{font-size:21px}}
 @media print{
   @page{size:A4 landscape;margin:6mm}
-  body{background:#fff}
-  .noprint{display:none!important}
-  .band{padding:0;max-width:none}
-  .sheets{overflow:visible;padding:0}
-  .sheet{box-shadow:none;margin:0;page-break-after:always;width:100%;min-height:0;padding:0}
+  body{background:#fff}.noprint{display:none!important}.band{padding:0;max-width:none}.sheets{overflow:visible;padding:0}
+  .sheet{box-shadow:none;margin:0;page-break-after:always;width:100%;min-height:0;height:197mm;padding:0 0 18px}
 }
 </style>
 </head>
 <body>
-<div class="band noprint">
-  <h1>Tester → EIC</h1>
-  <p class="lede">Pull a job off your Fluke 1674 FC and fill the MSF schedule of circuit details and test results.</p>
-  <div class="bar">
-    <button class="main" id="bConnect">Connect tester (USB)</button>
-    <label class="filebtn" style="flex-direction:row">Open job file<input type="file" id="fileIn" accept=".F167x,.f167x,.avro,application/octet-stream"></label>
-    <button id="bPrint" disabled>Print / save PDF</button>
-    <button id="bSave" disabled>Save job file</button>
-  </div>
-  <div class="lamp"><div class="dot" id="dot"></div><div id="status">Not connected. Plug the tester in with USB, switch it on, press Connect.</div></div>
-  <div class="projects" id="projects"></div>
-  <div class="summary" id="summary"></div>
-  <details id="setBox"><summary>Certificate details (remembered on this phone)</summary>
-    <div class="grid">
-      <label>Certificate No.<input id="sCert"></label>
-      <label>Tested by<input id="sBy"></label>
-      <label>Multifunction serial<input id="sSerial" placeholder="filled from tester"></label>
-      <label>Calibration expiry<input id="sCal" placeholder="dd/mm/yyyy"></label>
-      <label>Disconnection time (s)<input id="sDisc" value="0.4"></label>
-      <label>Type of wiring (if blank)<input id="sWiring" value="G"></label>
-      <label>Reference method (if blank)<input id="sRef" value="D"></label>
-      <label>Breaking capacity kA (if blank)<input id="sBc" value="80"></label>
-    </div>
-    <p class="hint">Anything on the sheets can also be tapped and edited before you print.</p>
-  </details>
-  <details><summary>Connection log</summary><pre id="log"></pre></details>
-</div>
-<div class="band sheets" id="sheets"></div>
+<header class="band top noprint">
+  <h1 id="homeLink" style="cursor:pointer">Tester Certs</h1>
+  <div class="bar"><div class="conn"><div class="dot" id="dot"></div><span id="conn">Tester not connected</span></div><button id="bConnect" class="main">Connect tester</button></div>
+</header>
 
-<script src="avro.js"></script>
-<script src="model.js"></script>
+<main id="vJobs" class="band noprint">
+  <div class="bar">
+    <button class="main" id="bNew">+ New EIC job</button>
+    <label class="filebtn">Import job / tester file<input type="file" id="fImport" accept=".json,.F167x,.f167x,application/json,application/octet-stream"></label>
+    <button id="bBackup">Back up all jobs</button>
+  </div>
+  <p class="hint">Jobs are kept on this phone. Back them up now and then (save the file to Google Drive). EICR and minor works certificates will be added once the MSF forms are in.</p>
+  <div class="cards" id="jobCards"></div>
+</main>
+
+<main id="vJob" hidden>
+  <div class="band noprint" style="padding-bottom:0">
+    <div class="bar" style="justify-content:space-between"><div><b id="jTitle" style="font-size:20px"></b> <span class="pill" id="jStatus"></span><div class="hint" id="jSub"></div></div>
+      <div class="bar"><button id="bBack">← Jobs</button><button id="bDup">Copy job</button><button id="bExport">Save job file</button><button class="warn" id="bDel">Delete</button></div></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="setup">Setup</button><button role="tab" data-tab="boards">Boards</button><button role="tab" data-tab="tester">Tester</button><button role="tab" data-tab="cert">Certificate</button>
+    </div>
+  </div>
+  <section class="band noprint" id="tSetup"></section>
+  <section class="band noprint" id="tBoards"></section>
+  <section class="band noprint" id="tTester">
+    <div class="msg" id="tMsg">Connect the tester, then send this job to it before testing. After testing, pull the results back.</div>
+    <div class="bar"><button class="main" id="bSend">Send job to tester</button><button class="main" id="bPull">Pull results from tester</button>
+      <label class="filebtn">Load results file (Fluke Connect)<input type="file" id="fResults" accept=".F167x,.f167x,application/octet-stream"></label>
+      <button id="bTesterFile">Save tester file</button></div>
+    <h3>Jobs on the tester</h3><div id="onTester" class="hint">Connect to see them.</div>
+    <details style="margin-top:12px"><summary>Connection log</summary><pre id="log"></pre></details>
+  </section>
+  <section id="tCert">
+    <div class="band noprint">
+      <div class="bar"><button class="main" id="bPrint">Print / save PDF</button>
+        <label style="max-width:180px">Multifunction serial<input id="sSerial"></label><label style="max-width:180px">Calibration expiry<input id="sCal" placeholder="dd/mm/yyyy"></label></div>
+      <div class="msg" id="cMsg"></div>
+    </div>
+    <div class="band sheets" id="sheets"></div>
+  </section>
+</main>
+
+<script src="schema.js"></script><script src="avro.js"></script><script src="model.js"></script><script src="jobs.js"></script><script src="cert.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const logEl = $('log');
-const log = s => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
-const status = (s, c) => { $('status').textContent = s; $('dot').className = 'dot ' + (c || ''); };
-const SET = ['sCert','sBy','sSerial','sCal','sDisc','sWiring','sRef','sBc'];
-try { const saved = JSON.parse(localStorage.getItem('eicSettings') || '{}'); SET.forEach(k => { if (saved[k] != null) $(k).value = saved[k]; }); } catch (e) {}
-const saveSet = () => { try { const o = {}; SET.forEach(k => o[k] = $(k).value); localStorage.setItem('eicSettings', JSON.stringify(o)); } catch (e) {} };
-SET.forEach(k => $(k).addEventListener('change', () => { saveSet(); if (current) render(); }));
+const J = FlukeJobs;
+let jobs = J.loadJobs().map(J.normalise), job = null, tab = 'setup';
+const settings = (() => { try { return JSON.parse(localStorage.getItem('testerSettings') || '{}'); } catch (e) { return {}; } })();
+const saveSettings = () => { try { localStorage.setItem('testerSettings', JSON.stringify(settings)); } catch (e) {} };
+let saveT = null;
+const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (!J.saveJobs(jobs)) conn('Could not save on this phone — back up and delete old jobs', 'bad'); }, 300); };
+const logEl = $('log'); const log = s => { logEl.textContent += s + '\n'; logEl.scrollTop = logEl.scrollHeight; };
+const conn = (s, c) => { $('conn').textContent = s; $('dot').className = 'dot ' + (c || ''); };
+const tmsg = (s, c) => { $('tMsg').textContent = s; $('tMsg').className = 'msg ' + (c || ''); };
+const b64 = { enc: u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode(...u8.subarray(i, i + 8192)); return btoa(s); }, dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+const download = (data, name, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type || 'application/octet-stream' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+const getP = (o, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], o);
+const setP = (o, p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
+const confirmBox = q => { try { return confirm(q); } catch (e) { return true; } };
 
-/* ---------- USB link (same commands TruTest uses) ---------- */
-let dev = null, epIn = null, epOut = null, buf = [], waiters = [], reading = false;
+/* ---------------- views ---------------- */
+function showJobs() {
+  job = null; $('vJob').hidden = true; $('vJobs').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  $('jobCards').innerHTML = jobs.length ? jobs.slice().sort((a, b) => b.created - a.created).map(j => `<button class="card" data-id="${esc(j.id)}"><b>${esc(j.name || 'Untitled job')}</b>
+    <span class="pill ${esc(j.status)}">${esc(j.status)}</span> <span class="mute">${esc(j.certType)} · tester job ${esc(j.code)}${j.certNo ? ' · cert ' + esc(j.certNo) : ''}</span><br>
+    <span class="hint">${j.boards.length} board(s), ${j.boards.reduce((a, b) => a + b.ways.reduce((x, w) => x + Math.max(1, w.points.length), 0), 0)} line(s) · ${new Date(j.created).toLocaleDateString('en-GB')}</span></button>`).join('')
+    : '<p class="mute">No jobs yet. Tap “New EIC job”, or import a job file Claude made from a drawing.</p>';
+  $('jobCards').querySelectorAll('.card').forEach(c => c.onclick = () => openJob(c.dataset.id));
+}
+function openJob(id, t) {
+  job = jobs.find(j => j.id === id); if (!job) return showJobs();
+  $('vJobs').hidden = true; $('vJob').hidden = false; location.hash = 'job';
+  head(); setTab(t || (job.results ? 'cert' : 'setup'));
+}
+function head() { $('jTitle').textContent = job.name || 'Untitled job'; $('jStatus').textContent = job.status; $('jStatus').className = 'pill ' + job.status; $('jSub').textContent = `${job.certType} · tester job number ${job.code}${job.resultsAt ? ' · results pulled ' + new Date(job.resultsAt).toLocaleString('en-GB') : ''}`; }
+function setTab(t) {
+  tab = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  ['setup', 'boards', 'tester', 'cert'].forEach(x => $('t' + x[0].toUpperCase() + x.slice(1)).hidden = x !== t);
+  if (t === 'setup') renderSetup(); if (t === 'boards') renderBoards(); if (t === 'cert') renderCert(); if (t === 'tester') renderTester();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+/* ---------------- setup tab ---------------- */
+const F = (p, label, type = 'text', extra = '') => `<label>${label}<input type="${type}" data-p="${p}" value="${esc(getP(job, p))}" ${extra}></label>`;
+const S = (p, label, opts) => `<label>${label}<select data-p="${p}">${opts.map(o => `<option ${String(getP(job, p)) === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+const C = (p, label) => `<label class="inline"><input type="checkbox" data-p="${p}" ${getP(job, p) ? 'checked' : ''}> ${label}</label>`;
+const INSP = [['1.0','Intake equipment'],['2.0','Alternative sources'],['3.0','ADS'],['4.0','Basic protection'],['5.0','Other than ADS'],['6.0','Additional protection'],['7.0','Distribution equipment'],['8.0','Circuits'],['9.0','Isolation & switching'],['10.0','Current-using equipment'],['11.0','Identification & notices'],['12.0','Bath/shower'],['13.0','Special installations'],['14.0','Prosumer installations']];
+function renderSetup() {
+  $('tSetup').innerHTML = `
+  <fieldset><legend>Job</legend><div class="grid">${F('name', 'Job name')}${F('certNo', 'Certificate No.')}${F('code', 'Tester job number (digits)', 'text', 'inputmode="numeric"')}${S('status', 'Status', ['Set up', 'Sent', 'Tested', 'Complete'])}</div></fieldset>
+  <fieldset><legend>Section A – Client</legend><div class="grid">${F('client.name', 'Client')}${F('client.address', 'Address')}${F('client.postcode', 'Postcode')}${F('client.phone', 'Telephone')}</div></fieldset>
+  <fieldset><legend>Section B – Installation</legend><div class="grid">${F('install.address', 'Installation address')}${F('install.extent', 'Extent covered by this certificate')}${S('install.type', 'Type of work', ['New installation', 'Addition', 'Alteration'])}</div></fieldset>
+  <fieldset><legend>Sections C, D, E – Signatories</legend><div class="grid">${F('people.designer1', 'Designer')}${F('people.constructor', 'Constructor')}${F('people.inspector', 'Inspector / tested by')}${F('people.supervisor', 'Qualified supervisor')}${F('people.date', 'Date')}${F('people.nextYears', 'Next inspection (years)', 'text', 'inputmode="numeric"')}</div>
+    <h3>Inspector's signature</h3><canvas class="sigpad" id="sigPad" width="840" height="240"></canvas><div class="bar" style="margin-top:6px"><button id="sigClear">Clear signature</button><span class="hint">Sign with your finger. Saved with this job.</span></div></fieldset>
+  <fieldset><legend>Section F – Supply</legend><div class="grid">${S('supply.earthing', 'Earthing arrangement', ['TN-C', 'TN-S', 'TN-C-S (PME)', 'TN-C-S (PNB)', 'TT', 'IT'])}${S('supply.conductors', 'Live conductors', ['1p, 2 Wire', '2p, 3 Wire', '3p, 3 Wire', '3p, 4 Wire'])}${F('supply.uo', 'U/Uo (V)')}${F('supply.freq', 'Frequency (Hz)')}${F('supply.ipf', 'Ipf (kA)', 'text', 'inputmode="decimal"')}${F('supply.ze', 'Ze (Ω)', 'text', 'inputmode="decimal"')}${F('supply.supplyBs', 'Supply device BS (EN)')}${F('supply.supplyType', 'Supply device type')}${F('supply.supplyRating', 'Supply device rating (A)')}${F('supply.supplyBc', 'Supply breaking capacity (kA)')}</div></fieldset>
+  <fieldset><legend>Section G – Earthing &amp; bonding</legend><div class="grid">${C('particulars.distributor', "Distributor's facility")}${C('particulars.electrode', 'Installation earth electrode')}${F('particulars.electrodeType', 'Electrode type')}${F('particulars.electrodeLocation', 'Electrode location')}${F('particulars.ra', 'Ra/Ze (Ω)')}${F('particulars.maxDemand', 'Maximum demand (kVA/A)')}${F('particulars.earthMat', 'Earthing conductor material')}${F('particulars.earthCsa', 'Earthing conductor csa (mm²)')}${F('particulars.bondMat', 'Bonding material')}${F('particulars.bondCsa', 'Bonding csa (mm²)')}${F('particulars.bonds', 'Bonded to (water, gas, steel…)')}</div></fieldset>
+  <fieldset><legend>Main switch</legend><div class="grid">${F('mainSwitch.location', 'Location')}${F('mainSwitch.bs', 'BS (EN)')}${F('mainSwitch.poles', 'No. of poles')}${F('mainSwitch.rating', 'Current rating (A)')}${F('mainSwitch.voltage', 'Voltage rating (V)')}${F('mainSwitch.device', 'Device type')}${F('mainSwitch.setting', 'Rating/setting (A)')}${F('mainSwitch.bc', 'Breaking capacity (kA)')}</div></fieldset>
+  <fieldset><legend>Section H – Schedule of inspections</legend><div class="grid">${INSP.map(([n, d]) => `<label>${n} ${d}<select data-insp="${n}">${['✓', 'N/A', '✗', 'LIM'].map(o => `<option ${job.inspections[n] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`).join('')}</div></fieldset>
+  <fieldset><legend>Section I – Comments</legend><textarea data-p="comments">${esc(job.comments)}</textarea></fieldset>
+  <fieldset><legend>Defaults for new lines</legend><div class="grid">${F('defaults.disc', 'Disconnection time (s)')}${F('defaults.wiring', 'Type of wiring')}${F('defaults.ref', 'Reference method')}${F('defaults.bc', 'Breaking capacity (kA)')}</div></fieldset>`;
+  $('tSetup').querySelectorAll('[data-p]').forEach(el => { const p = el.dataset.p; el.oninput = el.onchange = () => { setP(job, p, el.type === 'checkbox' ? el.checked : el.value); if (/^(name|status|code)$/.test(p)) head(); if (p === 'people.inspector') { settings.inspector = el.value; saveSettings(); } persist(); }; });
+  $('tSetup').querySelectorAll('[data-insp]').forEach(el => el.onchange = () => { job.inspections[el.dataset.insp] = el.value; persist(); });
+  sigPad();
+}
+function sigPad() {
+  const c = $('sigPad'), x = c.getContext('2d'); let draw = false;
+  x.lineWidth = 4; x.lineCap = 'round'; x.strokeStyle = '#102060';
+  if (job.people.inspectorSig) { const im = new Image(); im.onload = () => x.drawImage(im, 0, 0, c.width, c.height); im.src = job.people.inspectorSig; }
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height]; };
+  c.onpointerdown = e => { draw = true; c.setPointerCapture(e.pointerId); const [a, b] = pt(e); x.beginPath(); x.moveTo(a, b); };
+  c.onpointermove = e => { if (!draw) return; const [a, b] = pt(e); x.lineTo(a, b); x.stroke(); };
+  c.onpointerup = () => { draw = false; job.people.inspectorSig = c.toDataURL('image/png'); persist(); };
+  $('sigClear').onclick = () => { x.clearRect(0, 0, c.width, c.height); job.people.inspectorSig = ''; persist(); };
+}
+
+/* ---------------- boards tab ---------------- */
+const devOpts = sel => Object.entries(J.DEVICES).map(([k, d]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(d.label)}</option>`).join('');
+function renderBoards() {
+  $('tBoards').innerHTML = job.boards.map((b, bi) => `<fieldset data-bi="${bi}"><legend>Board ${bi + 1}: ${esc(b.name)}</legend>
+    <div class="grid"><label>Board / pillar name<input data-bf="name" value="${esc(b.name)}"></label><label>Location<input data-bf="location" value="${esc(b.location)}"></label><label>Supplied from<input data-bf="suppliedFrom" value="${esc(b.suppliedFrom)}"></label>
+    <label>Device supplying this board<select data-bf="dev">${devOpts(b.dev)}</select></label><label>Rating (A)<input data-bf="rating" inputmode="numeric" value="${esc(b.rating)}"></label><label>SPD type(s)<input data-bf="spd" value="${esc(b.spd)}"></label>
+    <label>Phases<select data-bf="phases">${['1-phase 2-wires', '1-phase 3-wires', '3-phase 3-wires', '3-phase 4-wires'].map(o => `<option ${b.phases === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>
+    <label>Zdb limit (Ω)<input readonly value="${esc(J.maxZs(b.dev, b.rating, '0.4'))}"></label></div>
+    <div class="ways"><table><thead><tr><th>Way</th><th>Device</th><th>A</th><th>kA</th><th>Max Zs</th><th>Wiring</th><th>Ref</th><th>Live mm²</th><th>CPC mm²</th><th>Columns / signs on this way (comma separated)</th><th>Description</th><th></th></tr></thead><tbody>
+    ${b.ways.map((w, wi) => `<tr data-wi="${wi}"><td><input data-wf="name" value="${esc(w.name)}" style="width:56px"></td><td><select data-wf="dev">${devOpts(w.dev)}</select></td><td><input data-wf="rating" inputmode="numeric" value="${esc(w.rating)}" style="width:60px"></td><td><input data-wf="bc" inputmode="decimal" value="${esc(w.bc)}" style="width:60px"></td>
+      <td><input data-wf="maxZs" inputmode="decimal" value="${esc(w.maxZs)}" style="width:72px"><div class="zsauto">${w.zsManual ? 'typed' : 'BS 7671'}</div></td><td><input data-wf="wiring" value="${esc(w.wiring)}" style="width:52px"></td><td><input data-wf="ref" value="${esc(w.ref)}" style="width:52px"></td>
+      <td><input data-wf="live" inputmode="decimal" value="${esc(w.live)}" style="width:60px"></td><td><input data-wf="cpc" inputmode="decimal" value="${esc(w.cpc)}" style="width:60px"></td>
+      <td class="pts"><input data-wf="points" value="${esc(w.points.map(p => p.name).join(', '))}" placeholder="1.7, 1.1, S1"></td><td><input data-wf="desc" value="${esc(w.desc)}"></td><td><button data-delway title="Remove way">✕</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="bar" style="margin-top:8px"><button data-addway>+ Add way</button><button class="warn" data-delboard>Remove board</button></div></fieldset>`).join('') +
+    `<div class="bar"><button class="main" id="bAddBoard">+ Add board / feeder pillar</button></div><p class="hint">Max Zs fills in from BS 7671 Tables 41.2/41.3 for the device, rating and the job's disconnection time (${esc(job.defaults.disc)} s). Type over it to set your own. Each column or sign becomes its own line on the certificate and its own test point on the tester.</p>`;
+  $('bAddBoard').onclick = () => { job.boards.push(J.newBoard('FP' + (job.boards.length + 1))); persist(); renderBoards(); };
+  $('tBoards').querySelectorAll('fieldset[data-bi]').forEach(fs => {
+    const b = job.boards[+fs.dataset.bi];
+    fs.querySelectorAll('[data-bf]').forEach(el => el.onchange = () => { b[el.dataset.bf] = el.value; persist(); renderBoards(); });
+    fs.querySelector('[data-addway]').onclick = () => { b.ways.push(J.newWay(job, b.ways.length + 1)); persist(); renderBoards(); };
+    fs.querySelector('[data-delboard]').onclick = () => { if (confirmBox(`Remove board ${b.name} and all its ways?`)) { job.boards.splice(+fs.dataset.bi, 1); persist(); renderBoards(); } };
+    fs.querySelectorAll('tr[data-wi]').forEach(tr => {
+      const w = b.ways[+tr.dataset.wi];
+      tr.querySelectorAll('[data-wf]').forEach(el => el.onchange = () => {
+        const f = el.dataset.wf;
+        if (f === 'points') w.points = J.parsePoints(el.value);
+        else if (f === 'maxZs') { w.maxZs = el.value; w.zsManual = !!el.value; }
+        else w[f] = el.value;
+        if ((f === 'dev' || f === 'rating') && !w.zsManual) w.maxZs = J.maxZs(w.dev, w.rating, job.defaults.disc);
+        persist(); renderBoards();
+      });
+      tr.querySelector('[data-delway]').onclick = () => { b.ways.splice(+tr.dataset.wi, 1); persist(); renderBoards(); };
+    });
+  });
+}
+
+/* ---------------- USB link (same commands TruTest uses) ---------------- */
+let dev = null, epIn = null, epOut = null, buf = [], waiters = [], reading = false, testerList = null;
 async function connect() {
-  if (!navigator.usb) { status('This browser cannot use USB. Use Chrome on Android.', 'bad'); return; }
+  if (!navigator.usb) { conn('USB not available — use Chrome on Android', 'bad'); return; }
   try {
-    status('Pick FLK-167x Series in the list…', 'on');
+    conn('Pick FLK-167x Series…', 'on');
     dev = await navigator.usb.requestDevice({ filters: [] });
-    await dev.open();
-    if (dev.configuration === null) await dev.selectConfiguration(1);
+    await dev.open(); if (dev.configuration === null) await dev.selectConfiguration(1);
     let ctrl = null, data = null;
     for (const itf of dev.configuration.interfaces) {
       const a = itf.alternates[0];
@@ -130,139 +260,130 @@ async function connect() {
       if (a.interfaceClass === 2) ctrl = itf.interfaceNumber;
       if (i && o && (data === null || a.interfaceClass === 10)) { data = itf.interfaceNumber; epIn = i.endpointNumber; epOut = o.endpointNumber; }
     }
-    log(`Device ${dev.productName || '?'} VID ${dev.vendorId.toString(16)} PID ${dev.productId.toString(16)}; data if ${data}, ctrl ${ctrl}`);
-    if (ctrl !== null) { try { await dev.claimInterface(ctrl); } catch (e) { log('ctrl claim: ' + e.message); } }
+    if (ctrl !== null) { try { await dev.claimInterface(ctrl); } catch (e) { log('ctrl: ' + e.message); } }
     await dev.claimInterface(data);
-    try {
-      await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x20, value: 0, index: ctrl ?? data }, new Uint8Array([0x00,0xC2,0x01,0x00,0,0,8]));
-      await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x22, value: 3, index: ctrl ?? data });
-    } catch (e) { log('line settings: ' + e.message); }
+    try { await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x20, value: 0, index: ctrl ?? data }, new Uint8Array([0, 0xC2, 1, 0, 0, 0, 8])); await dev.controlTransferOut({ requestType: 'class', recipient: 'interface', request: 0x22, value: 3, index: ctrl ?? data }); } catch (e) { log('line: ' + e.message); }
     reading = true; readLoop();
-    const id = await textCmd('ID');
-    log('ID: ' + id);
-    const parts = id.split(','); if (parts[5]) { $('sSerial').value = parts[5].trim(); saveSet(); }
-    status('Connected to ' + parts[0] + ' (firmware ' + (parts[1] || '?') + '). Reading job list…', 'ok');
-    await listProjects();
-  } catch (e) { log('ERROR ' + e.name + ': ' + e.message); status('Could not connect: ' + e.message, 'bad'); }
+    const id = await textCmd('ID'); log('ID: ' + id);
+    const p = id.split(','); if (p[5]) { settings.serial = p[5].trim(); saveSettings(); }
+    conn(`${p[0]} connected`, 'ok');
+    await refreshList();
+  } catch (e) { log('ERROR ' + e.name + ': ' + e.message); conn('Could not connect: ' + e.message, 'bad'); }
 }
-async function readLoop() {
-  while (reading && dev) {
-    try { const r = await dev.transferIn(epIn, 16384); if (r.data && r.data.byteLength) { buf.push(...new Uint8Array(r.data.buffer)); waiters.splice(0).forEach(f => f()); } }
-    catch (e) { reading = false; log('read stopped: ' + e.message); status('Tester disconnected. Plug it back in and press Connect.', 'bad'); }
-  }
-}
+async function readLoop() { while (reading && dev) { try { const r = await dev.transferIn(epIn, 16384); if (r.data && r.data.byteLength) { buf.push(...new Uint8Array(r.data.buffer)); waiters.splice(0).forEach(f => f()); } } catch (e) { reading = false; dev = null; log('read stopped: ' + e.message); conn('Tester disconnected', 'bad'); } } }
 const waitData = ms => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('No reply from tester')), ms); waiters.push(() => { clearTimeout(t); res(); }); });
-async function readLine(ms = 8000) {
-  for (;;) { const i = buf.indexOf(13); if (i >= 0) { const s = new TextDecoder().decode(new Uint8Array(buf.splice(0, i + 1)).slice(0, -1)); return s.replace(/^\n/, ''); } await waitData(ms); }
-}
+async function readLine(ms = 8000) { for (;;) { const i = buf.indexOf(13); if (i >= 0) { const s = new TextDecoder().decode(new Uint8Array(buf.splice(0, i + 1)).slice(0, -1)); return s.replace(/^\n/, ''); } await waitData(ms); } }
 async function readN(n, ms = 20000) { while (buf.length < n) await waitData(ms); return new Uint8Array(buf.splice(0, n)); }
-async function send(s) { log('>> ' + s); await dev.transferOut(epOut, new TextEncoder().encode(s + '\r')); }
-async function textCmd(c) { buf = []; await send(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); return await readLine(); }
-async function dataCmd(c) {
-  buf = []; await send(c);
-  const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`);
-  const size = parseInt(await readLine(), 10); if (!(size > 0)) throw new Error('Bad size from tester');
-  log(`<< ${size} bytes`); return await readN(size);
+async function sendTxt(s) { log('>> ' + s); await dev.transferOut(epOut, new TextEncoder().encode(s + '\r')); }
+const need = () => { if (!dev || !reading) throw new Error('Connect the tester first (button at the top).'); };
+async function textCmd(c) { buf = []; await sendTxt(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); return readLine(); }
+async function dataCmd(c) { need(); buf = []; await sendTxt(c); const ack = await readLine(); if (ack !== '0') throw new Error(`Tester answered ${ack} to ${c}`); const size = parseInt(await readLine(), 10); if (!(size > 0)) throw new Error('Bad size from tester'); log(`<< ${size} bytes`); return readN(size); }
+async function refreshList() {
+  const { records } = await FlukeAvro.readContainer(await dataCmd('RLP'));
+  testerList = records[0].data.projectList || [];
+  if (job && tab === 'tester') renderTester();
+  return testerList;
 }
-async function listProjects() {
-  const bytes = await dataCmd('RLP');
-  const { records } = await FlukeAvro.readContainer(bytes);
-  const list = records[0].data.projectList || [];
-  $('projects').innerHTML = list.length ? list.map((p, i) => `<button data-i="${i}">${esc(p.projectName)}<small>Job ${esc(p.projectCode)} · ${esc(p.projectDescription?.status || '')}</small></button>`).join('') : '<span class="hint">No jobs on the tester.</span>';
-  $('projects').querySelectorAll('button').forEach(b => b.onclick = () => readProject(list[+b.dataset.i]));
-  status(`Connected. ${list.length} job(s) on the tester — tap one to load it.`, 'ok');
+// Same sequence TruTest uses: QWP <len>  ->  '0'  ->  job bytes  ->  result code
+async function writeProject(bytes) {
+  need(); buf = []; await sendTxt('QWP ' + bytes.length);
+  const ack = await readLine(); if (ack !== '0') throw new Error(ack === '9' ? 'A job with this number is already on the tester.' : ack === '8' ? 'Tester memory is full.' : `Tester answered ${ack}.`);
+  await new Promise(r => setTimeout(r, 200));
+  for (let i = 0; i < bytes.length; i += 16384) await dev.transferOut(epOut, bytes.subarray(i, i + 16384));
+  log(`>> ${bytes.length} bytes of job data`);
+  const res = await readLine(30000); log('<< ' + res);
+  if (res === '0') return;
+  if (res === '9') throw new Error('A job with this number is already on the tester. Change the tester job number in Setup.');
+  if (res === '8') throw new Error('Tester memory is full.');
+  throw new Error('Tester refused the job (code ' + res + ').');
 }
-async function readProject(p) {
+
+/* ---------------- tester tab ---------------- */
+function renderTester() {
+  $('onTester').innerHTML = testerList ? (testerList.length ? testerList.map(p => { const me = String(p.projectCode) === String(job.code); return `<div>${me ? '<b>→ ' : ''}${esc(p.projectName)} · job ${esc(p.projectCode)} · ${esc(p.projectDescription?.status || '')}${me ? ' (this job)</b>' : ''}</div>`; }).join('') : 'No jobs on the tester.') : 'Connect to see them.';
+}
+$('bSend').onclick = async () => {
   try {
-    status('Reading ' + p.projectName + '…', 'on');
-    const bytes = await dataCmd('QRP ' + p.projectCode);
-    await loadBytes(bytes, p.projectName + '_' + p.projectCode + '.F167x');
-  } catch (e) { log('ERROR ' + e.message); status('Could not read job: ' + e.message, 'bad'); }
-}
-
-/* ---------- load + render ---------- */
-let current = null, rawBytes = null, rawName = 'job.F167x';
-async function loadBytes(bytes, name) {
-  const { records } = await FlukeAvro.readContainer(bytes);
-  const proj = records[0].data.projects ? records[0].data.projects[0] : null;
-  if (!proj) throw new Error('That file is a job list, not a single job.');
-  const ver = records[0].data.version || ''; const serial = ver.split(',')[5]; if (serial && !$('sSerial').value) { $('sSerial').value = serial; saveSet(); }
-  current = proj; rawBytes = bytes; rawName = name;
-  if (!$('sCert').value) $('sCert').value = proj.projectCode;
-  render();
-  $('bPrint').disabled = false; $('bSave').disabled = false;
-  status('Loaded ' + proj.projectName + '. Check the sheets below, tap any box to edit, then Print / save PDF.', 'ok');
-}
-$('fileIn').onchange = async e => {
-  const f = e.target.files[0]; if (!f) return;
-  try { await loadBytes(new Uint8Array(await f.arrayBuffer()), f.name); } catch (err) { status('Could not open file: ' + err.message, 'bad'); }
+    if (!job.boards.some(b => b.ways.length)) throw new Error('Add a board and at least one way first (Boards tab).');
+    if (!/^\d{1,9}$/.test(String(job.code))) throw new Error('Tester job number must be digits only (Setup tab).');
+    need(); tmsg('Checking the tester…', '');
+    const list = await refreshList();
+    if (list.some(p => String(p.projectCode) === String(job.code))) throw new Error(`Job number ${job.code} is already on the tester. Pull its results instead, or change the tester job number in Setup.`);
+    const bytes = await J.toProjectFile(job);
+    tmsg(`Sending ${job.name || 'job'} (${bytes.length} bytes)…`, '');
+    await writeProject(bytes);
+    job.status = 'Sent'; job.sentAt = Date.now(); persist(); head();
+    await refreshList();
+    tmsg(`Sent. On the tester, open job ${job.code} (“${job.name}”) and test each column/sign under its way.`, 'ok');
+  } catch (e) { log('ERROR ' + e.message); tmsg(e.message, 'bad'); }
 };
+async function storeResults(bytes) {
+  const { records } = await FlukeAvro.readContainer(bytes);
+  const proj = records[0].data.projects && records[0].data.projects[0];
+  if (!proj) throw new Error('That file is not a single job.');
+  job.results = b64.enc(bytes); job.resultsAt = Date.now(); if (job.status !== 'Complete') job.status = 'Tested';
+  const ser = (records[0].data.version || '').split(',')[5]; if (ser && /^\d+$/.test(ser.trim())) { settings.serial = ser.trim(); saveSettings(); }
+  if (!job.boards.length) job.boards = J.normalise({ boards: boardsFromProject(proj) }).boards;
+  persist(); head();
+}
+$('bPull').onclick = async () => {
+  try { need(); tmsg('Reading job ' + job.code + '…', ''); await storeResults(await dataCmd('QRP ' + job.code)); tmsg('Results pulled. Open the Certificate tab.', 'ok'); }
+  catch (e) { log('ERROR ' + e.message); tmsg(/answered/.test(e.message) ? `Job ${job.code} isn't on the tester (${e.message}).` : e.message, 'bad'); }
+};
+$('fResults').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await storeResults(new Uint8Array(await f.arrayBuffer())); tmsg('Results loaded from file.', 'ok'); } catch (err) { tmsg('Could not read file: ' + err.message, 'bad'); } e.target.value = ''; };
+$('bTesterFile').onclick = async () => { try { download(await J.toProjectFile(job), `${(job.name || 'job').replace(/[^\w-]+/g, '_')}_${job.code}.F167x`); } catch (e) { tmsg(e.message, 'bad'); } };
 
-const ED = 'contenteditable="true"';
-const cell = (v, cls = '') => `<td class="${cls}" ${ED}>${esc(v)}</td>`;
-function header(cert, page, total) {
-  return `<div class="shead"><div class="brand">MSF</div><div class="stitle">ELECTRICAL INSTALLATION CERTIFICATE</div><div class="certno">Certificate No. <span ${ED}>${esc(cert)}</span></div></div>`;
+/* ---------------- certificate tab ---------------- */
+async function renderCert() {
+  $('sSerial').value = settings.serial || ''; $('sCal').value = settings.cal || '';
+  let proj;
+  try { proj = job.results ? (await FlukeAvro.readContainer(b64.dec(job.results))).records[0].data.projects[0] : J.toProject(job); }
+  catch (e) { $('cMsg').textContent = 'Could not read stored results: ' + e.message; return; }
+  const out = FlukeCert.render(job, proj, { serial: settings.serial || '', cal: settings.cal || '' });
+  $('sheets').innerHTML = out.html;
+  $('cMsg').className = 'msg ' + (out.fails.length ? 'bad' : job.results ? 'ok' : '');
+  $('cMsg').innerHTML = !job.results ? 'No results yet — this is the certificate as set up. Pull results from the tester to fill in the test results.'
+    : `${out.pages} pages, ${out.lines} line(s). ` + (out.fails.length ? `<b>${out.fails.length} failed reading(s):</b> ${esc(out.fails.join(', '))}.` : 'No failed readings.') + ' Tap any box on the sheets to correct it before printing.';
 }
-function pageDetails(b, rows, cert, startNo, pg) {
-  const i = b.info;
-  return `<section class="sheet">${header(cert)}
-  <div class="band2">SCHEDULE OF CIRCUIT DETAILS</div>
-  <div class="hdr">
-    <div><b>DB/CU reference</b><span ${ED}>${esc(i.name)}</span></div><div><b>Location</b><span ${ED}>${esc(i.location || i.name)}</span></div><div><b>Supplied from</b><span ${ED}>${esc(i.suppliedFrom)}</span></div>
-    <div><b>Distribution circuit OCPD: BS(EN)</b><span ${ED}>${esc(i.ocpdBs)}</span></div><div><b>Type</b><span ${ED}>${esc(i.ocpdType)}</span></div><div><b>Rating/Setting (A)</b><span ${ED}>${esc(i.ocpdRating)}</span></div>
-    <div><b>SPD Type(s)</b><span ${ED}>T2</span></div><div><b>RCD BS(EN)</b><span ${ED}>N/A</span></div><div><b>Rated residual operating current (mA)</b><span ${ED}>N/A</span></div>
-  </div>
-  <div class="band2">CIRCUIT DETAILS</div>
-  <table class="f"><thead>
-    <tr><th rowspan="3" class="v">Circuit number</th><th rowspan="3" style="width:250px">Phase and Way, Circuit description, Column/Sign/Lantern<br>Asset No.</th><th colspan="5">Conductor details</th><th colspan="6">Overcurrent protective device</th><th colspan="4">RCD</th></tr>
-    <tr><th rowspan="2" class="v">Type of wiring</th><th rowspan="2" class="v">Reference method</th><th rowspan="2" class="v">Number of points served</th><th colspan="2">csa</th><th rowspan="2" class="v">BS (EN)</th><th rowspan="2" class="v">Type</th><th rowspan="2" class="v">Rating (A)</th><th rowspan="2" class="v">Breaking capacity (kA)</th><th rowspan="2" class="v">Maximum permitted Zs (Ω)</th><th rowspan="2" class="v">Disconnection time (s)</th><th rowspan="2" class="v">BS (EN)</th><th rowspan="2" class="v">Type</th><th rowspan="2" class="v">IΔn (mA)</th><th rowspan="2" class="v">Rating (A)</th></tr>
-    <tr><th class="v">Live (mm²)</th><th class="v">CPC (mm²)</th></tr></thead><tbody>
-    ${pad(rows).map((r, k) => r ? `<tr><td>${startNo + k}</td>${cell(r.desc, 'l')}${cell(r.wiring)}${cell(r.ref)}${cell(r.points)}${cell(r.live)}${cell(r.cpc)}${cell(r.ocpdBs)}${cell(r.ocpdType)}${cell(r.rating)}${cell(r.bc)}${cell(r.maxZs)}${cell(r.disc)}${cell(r.rcdBs)}${cell(r.rcdType)}${cell(r.rcdIdn)}${cell(r.rcdRating)}</tr>`
-      : `<tr><td>&nbsp;</td>${'<td ' + ED + '></td>'.repeat(16)}</tr>`).join('')}
-  </tbody></table>
-  <div class="sfoot"><span>A Thermoplastic insulated/sheathed cables · B Thermoplastic cables in metallic conduit · C Thermoplastic cables in non-metallic conduit · O Other</span><span>SCHEDULE OF CIRCUIT DETAILS ${pg}</span></div></section>`;
-}
-function pageResults(b, rows, cert, startNo, pg) {
-  const i = b.info;
-  const fl = (v, bad) => `<td class="${bad ? 'fail' : ''}" ${ED}>${esc(v)}</td>`;
-  return `<section class="sheet">${header(cert)}
-  <div class="band2">SCHEDULE OF TEST RESULTS</div>
-  <div class="hdr">
-    <div><b>DB/CU reference</b><span ${ED}>${esc(i.name)}</span></div><div><b>Zdb (Ω)</b><span class="${i.zdbFail ? 'fail' : ''}" ${ED}>${esc(i.zdb)}</span></div><div><b>Calibration expiry</b><span ${ED}>${esc($('sCal').value)}</span></div>
-    <div><b>Correct polarity</b><span ${ED}>${esc(i.polarity)}</span></div><div><b>Ipf (kA)</b><span ${ED}>${esc(i.ipf)}</span></div><div><b>Multifunction</b><span ${ED}>${esc($('sSerial').value)}</span></div>
-    <div><b>Phase sequence</b><span ${ED}>N/A</span></div><div><b>Operational status confirmed</b><span ${ED}>✓</span></div><div><b>Tested by</b><span ${ED}>${esc($('sBy').value)}</span></div>
-  </div>
-  <div class="band2">TEST RESULTS</div>
-  <table class="f"><thead>
-    <tr><th rowspan="2" class="v">Circuit number</th><th colspan="2">Continuity</th><th colspan="4">Insulation resistance (MΩ)</th><th rowspan="2" class="v">Polarity</th><th rowspan="2" class="v">Earth electrode resistance (Ω)</th><th rowspan="2" class="v">Measured voltage (V)</th><th>Zs (Ω)</th><th colspan="2">RCD</th><th>AFDD</th><th rowspan="2" style="width:330px">Remarks, include details of circuits and/or installed equipment vulnerable to damage when testing</th></tr>
-    <tr><th class="v">(R1 + R2) (Ω)</th><th class="v">R2 (Ω)</th><th class="v">Test voltage (V)</th><th class="v">Live - Neutral</th><th class="v">Live - Earth</th><th class="v">Neutral - Earth</th><th class="v">Maximum measured</th><th class="v">Disconnection time (ms)</th><th class="v">Test button operation</th><th class="v">Test button (if available)</th></tr>
-  </thead><tbody>
-    ${pad(rows).map((r, k) => r ? `<tr><td>${startNo + k}</td>${fl(r.r1r2, r.r1r2Fail)}${cell(r.r2)}${cell(r.tv)}${fl(r.irLN, r.irFail)}${fl(r.irLE, r.irFail)}${cell(r.irNE)}${cell(r.polarity)}${cell(r.earthRes)}${cell(r.voltage)}${fl(r.zs, r.zsFail)}${fl(r.rcdTime, r.rcdFail)}${cell(r.testBtn)}${cell(r.afdd)}${cell(r.remarks, 'l')}</tr>`
-      : `<tr><td>&nbsp;</td>${'<td ' + ED + '></td>'.repeat(14)}</tr>`).join('')}
-  </tbody></table>
-  <div class="sfoot"><span>D Thermoplastic cables in metallic trunking · E Thermoplastic cables in non-metallic trunking · F Thermoplastic SWA · G Thermosetting SWA</span><span>SCHEDULE OF TEST RESULTS ${pg}</span></div></section>`;
-}
-const PER = 17;
-function pad(rows) { const out = rows.slice(); while (out.length < PER) out.push(null); return out; }
-function render() {
-  const m = FlukeModel.build(current, { disconnection: $('sDisc').value, wiring: $('sWiring').value, refMethod: $('sRef').value, breakingCap: $('sBc').value });
-  const cert = $('sCert').value;
-  let html = '', fails = [], total = 0;
-  m.boards.forEach(b => {
-    total += b.rows.length;
-    b.rows.forEach(r => { if (r.zsFail || r.r1r2Fail || r.irFail || r.rcdFail) fails.push(b.info.name + ' ' + r.desc); });
-    for (let s = 0; s < b.rows.length; s += PER) {
-      const chunk = b.rows.slice(s, s + PER), pg = b.rows.length > PER ? `(${s / PER + 1} of ${Math.ceil(b.rows.length / PER)})` : '';
-      html += pageDetails(b, chunk, cert, s + 1, pg) + pageResults(b, chunk, cert, s + 1, pg);
-    }
+$('sSerial').onchange = () => { settings.serial = $('sSerial').value; saveSettings(); renderCert(); };
+$('sCal').onchange = () => { settings.cal = $('sCal').value; saveSettings(); renderCert(); };
+$('bPrint').onclick = () => { if (job.results && job.status !== 'Complete') { job.status = 'Complete'; persist(); head(); } try { window.print(); } catch (e) { $('cMsg').textContent = 'Use Chrome menu → Share → Print'; } };
+
+/* ---------------- jobs list actions ---------------- */
+function devKeyFrom(pd) { const bs = pd.bsEN || ''; if (/88/.test(bs)) return '88-2'; if (/61009/.test(bs)) return '61009-' + (pd.typeUk || 'B'); if (/60898/.test(bs)) return '60898-' + (pd.typeUk || 'B'); return bs ? 'other' : '88-2'; }
+function boardsFromProject(p) {
+  return (p.distributionBoards || []).filter(d => (d.circuits || []).length).map(d => {
+    const dd = d.distributionBoardDescription || {}, pd = (dd.distributionBoardProtectiveDevice || {}).protectiveDeviceUk || {};
+    return { name: d.name, location: dd.locationTagDistributionBoard?.locationTagName || '', suppliedFrom: dd.suppliedFrom || '', phases: dd.nrOfPhases || '1-phase 2-wires', dev: devKeyFrom(pd), rating: pd.ratedCurrent || '', spd: '',
+      ways: d.circuits.map(c => { const cd = c.circuitDescription || {}, wp = (cd.protectiveDevice || {}).protectiveDeviceUk || {}, cu = (cd.conductor || {}).conductorUk || {};
+        return { name: c.name, dev: devKeyFrom(wp), rating: wp.ratedCurrent || '', bc: wp.breakingCap || '', maxZs: wp.maxPermittedZs || '', zsManual: !!wp.maxPermittedZs, wiring: cu.typeUk || '', ref: cu.refMethod || '', live: cu.liveMm2 || '', cpc: cu.cpcMm2 || '', desc: cd.description || '', points: (c.testPoints || []).map(t => ({ name: t.name, kind: J.kindOf(t.name) })) }; }) };
   });
-  $('sheets').innerHTML = html || '<p class="hint">This job has no circuits yet.</p>';
-  $('summary').innerHTML = `<span class="chip">${esc(m.name)} · job ${esc(m.code)}</span><span class="chip">${m.boards.length} board(s), ${total} line(s)</span>` +
-    (fails.length ? `<span class="chip bad">${fails.length} reading(s) failed: ${esc(fails.join(', '))}</span>` : '<span class="chip">No failed readings</span>');
 }
+$('bNew').onclick = () => { const j = J.newJob('EIC'); j.name = 'New job'; j.people.inspector = settings.inspector || ''; jobs.push(j); persist(); openJob(j.id, 'setup'); };
+$('fImport').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    if (u8[0] === 0x4f && u8[1] === 0x62) {
+      const { records } = await FlukeAvro.readContainer(u8); const p = records[0].data.projects[0];
+      const j = J.normalise({ name: p.projectName, code: p.projectCode, boards: boardsFromProject(p) }); j.results = b64.enc(u8); j.resultsAt = Date.now(); j.status = 'Tested'; j.people.inspector = settings.inspector || '';
+      jobs.push(j); persist(); openJob(j.id, 'cert'); return;
+    }
+    const data = JSON.parse(new TextDecoder().decode(u8));
+    const list = Array.isArray(data) ? data : (data.jobs || [data]);
+    const added = list.map(x => { const j = J.normalise(x); if (!j.people.inspector) j.people.inspector = settings.inspector || ''; const i = jobs.findIndex(y => y.id === j.id); if (i >= 0) jobs[i] = j; else jobs.push(j); return j; });
+    persist(); added.length === 1 ? openJob(added[0].id) : showJobs();
+    conn(`Imported ${added.length} job(s)`, 'ok');
+  } catch (err) { conn('Could not import: ' + err.message, 'bad'); }
+};
+$('bBackup').onclick = () => download(JSON.stringify({ kind: 'tester-eic-backup', saved: new Date().toISOString(), jobs }, null, 1), `tester-certs-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+$('bExport').onclick = () => download(JSON.stringify(job, null, 1), `${(job.name || 'job').replace(/[^\w-]+/g, '_')}.json`, 'application/json');
+$('bDup').onclick = () => { const j = J.normalise(JSON.parse(JSON.stringify(job))); j.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); j.name = job.name + ' (copy)'; j.code = String(300000 + Math.floor(Math.random() * 99999)); j.results = null; j.resultsAt = null; j.status = 'Set up'; j.created = Date.now(); jobs.push(j); persist(); openJob(j.id, 'setup'); };
+$('bDel').onclick = () => { if (confirmBox(`Delete “${job.name}” from this phone? (It stays on the tester.)`)) { jobs = jobs.filter(j => j !== job); persist(); showJobs(); } };
+$('bBack').onclick = showJobs; $('homeLink').onclick = showJobs;
 $('bConnect').onclick = connect;
-$('bPrint').onclick = () => { try { window.print(); } catch (e) { status('Use Chrome menu → Share → Print', 'bad'); } };
-$('bSave').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rawBytes])); a.download = rawName; a.click(); };
+window.addEventListener('hashchange', () => { if (!location.hash && job) showJobs(); });
+showJobs();
 }
 </script>
 </body>

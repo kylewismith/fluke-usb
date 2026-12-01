@@ -87,3 +87,60 @@
   }
   g.FlukeAvro = { readContainer };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+// ---- Writer ----
+(function (g) {
+  function W() { this.parts = []; this.len = 0; }
+  W.prototype.push = function (u8) { this.parts.push(u8); this.len += u8.length; };
+  W.prototype.byte = function (b) { this.push(new Uint8Array([b])); };
+  W.prototype.long = function (v) {
+    let n = BigInt(v); n = (n << 1n) ^ (n >> 63n); n = BigInt.asUintN(64, n);
+    const out = []; do { let b = Number(n & 0x7fn); n >>= 7n; if (n) b |= 0x80; out.push(b); } while (n);
+    this.push(new Uint8Array(out));
+  };
+  W.prototype.bytes = function (u8) { this.long(u8.length); this.push(u8); };
+  W.prototype.string = function (s) { this.bytes(new TextEncoder().encode(String(s ?? ''))); };
+  W.prototype.out = function () { const o = new Uint8Array(this.len); let p = 0; for (const x of this.parts) { o.set(x, p); p += x.length; } return o; };
+  function register(schema, named, ns) {
+    if (!schema || typeof schema !== 'object') return;
+    if (Array.isArray(schema)) { schema.forEach(s => register(s, named, ns)); return; }
+    if (['record', 'enum', 'fixed'].includes(schema.type) && schema.name) {
+      const n = schema.namespace || ns; named[schema.name] = schema; if (n) named[n + '.' + schema.name] = schema;
+      if (schema.fields) schema.fields.forEach(f => register(f.type, named, n));
+    } else if (schema.type === 'array') register(schema.items, named, ns);
+    else if (schema.type === 'map') register(schema.values, named, ns);
+  }
+  // Writes value according to schema; missing fields get empty defaults.
+  function enc(w, schema, v, named) {
+    if (typeof schema === 'string') {
+      switch (schema) {
+        case 'null': return;
+        case 'boolean': w.byte(v ? 1 : 0); return;
+        case 'int': case 'long': w.long(Number.isFinite(+v) ? Math.trunc(+v) : 0); return;
+        case 'string': w.string(v == null ? '' : v); return;
+        case 'bytes': w.bytes(v || new Uint8Array(0)); return;
+        default: return enc(w, named[schema], v, named);
+      }
+    }
+    if (schema.type === 'record') { for (const f of schema.fields) enc(w, f.type, v ? v[f.name] : undefined, named); return; }
+    if (schema.type === 'array') { const a = Array.isArray(v) ? v : []; if (a.length) { w.long(a.length); a.forEach(x => enc(w, schema.items, x, named)); } w.long(0); return; }
+    if (schema.type === 'map') { const ks = Object.keys(v || {}); if (ks.length) { w.long(ks.length); ks.forEach(k => { w.string(k); enc(w, schema.values, v[k], named); }); } w.long(0); return; }
+    throw new Error('Unsupported schema type in writer: ' + JSON.stringify(schema).slice(0, 60));
+  }
+  async function deflateRaw(u8) {
+    const cs = new CompressionStream('deflate-raw');
+    return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer());
+  }
+  async function writeContainer(schema, records, codec = 'deflate') {
+    const named = {}; register(schema, named, '');
+    const body = new W(); records.forEach(r => enc(body, schema, r, named));
+    let block = body.out(); if (codec === 'deflate') block = await deflateRaw(block);
+    const sync = new Uint8Array(16); (g.crypto || require('crypto').webcrypto).getRandomValues(sync);
+    const w = new W(); w.push(new Uint8Array([0x4f, 0x62, 0x6a, 1]));
+    const te = new TextEncoder();
+    w.long(2); w.string('avro.codec'); w.bytes(te.encode(codec)); w.string('avro.schema'); w.bytes(te.encode(JSON.stringify(schema))); w.long(0);
+    w.push(sync); w.long(records.length); w.long(block.length); w.push(block); w.push(sync);
+    return w.out();
+  }
+  g.FlukeAvro.writeContainer = writeContainer;
+})(typeof window !== 'undefined' ? window : globalThis);
