@@ -91,7 +91,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
 </head>
 <body>
 <header class="band top noprint">
-  <h1 id="homeLink" style="cursor:pointer">Tester Certs <small style="font-size:12px;color:var(--mute)">v7</small></h1>
+  <h1 id="homeLink" style="cursor:pointer">Tester Certs <small style="font-size:12px;color:var(--mute)">v8</small></h1>
   <div class="bar"><div class="conn"><div class="dot" id="dot"></div><span id="conn">Tester not connected</span></div><button id="bConnect" class="main">Connect tester</button></div>
 </header>
 
@@ -117,7 +117,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
   <section class="band noprint" id="tBoards"></section>
   <section class="band noprint" id="tTester">
     <div class="msg" id="tMsg">Connect the tester, then send this job to it before testing. After testing, pull the results back.</div>
-    <label style="max-width:520px;margin-bottom:10px">How columns/signs go onto the tester<select id="sendMode"><option value="points">Each way as a circuit, columns/signs as test points under it</option><option value="circuits">Each column/sign as its own circuit (backup option)</option></select></label>
+    <label style="max-width:520px;margin-bottom:10px">How columns/signs go onto the tester<select id="sendMode"><option value="circuits">Each column/sign as its own circuit (works with TruTest)</option><option value="points">Each way as a circuit, columns/signs as test points under it</option></select></label>
     <div class="bar"><button class="main" id="bSend">Send job to tester</button><button class="main" id="bPull">Pull results from tester</button>
       <label class="filebtn">Load results file (Fluke Connect)<input type="file" id="fResults" accept=".F167x,.f167x,application/octet-stream"></label>
       <button id="bTesterFile">Save tester file</button></div>
@@ -134,7 +134,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
   </section>
 </main>
 
-<script src="schema.js?v=7"></script><script src="avro.js?v=7"></script><script src="model.js?v=7"></script><script src="jobs.js?v=7"></script><script src="cert.js?v=7"></script>
+<script src="schema.js?v=8"></script><script src="avro.js?v=8"></script><script src="model.js?v=8"></script><script src="jobs.js?v=8"></script><script src="cert.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -296,12 +296,12 @@ async function writeProject(bytes) {
   if (res === '0') return;
   if (res === '9') throw new Error('A job with this number is already on the tester. Change the tester job number in Setup.');
   if (res === '8') throw new Error('Tester memory is full.');
-  throw new Error('Tester refused the job (code ' + res + ').' + (job.sendMode !== 'circuits' ? ' Try switching “How columns/signs go onto the tester” to the backup option and send again.' : ''));
+  throw new Error('Tester refused the job (code ' + res + ').' + '');
 }
 
 /* ---------------- tester tab ---------------- */
 function renderTester() {
-  $('sendMode').value = job.sendMode || 'points';
+  $('sendMode').value = job.sendMode || 'circuits';
   $('onTester').innerHTML = testerList ? (testerList.length ? testerList.map(p => { const me = String(p.projectCode) === String(job.code); return `<div>${me ? '<b>→ ' : ''}${esc(p.projectName)} · job ${esc(p.projectCode)} · ${esc(p.projectDescription?.status || '')}${me ? ' (this job)</b>' : ''}</div>`; }).join('') : 'No jobs on the tester.') : 'Connect to see them.';
 }
 $('sendMode').onchange = () => { job.sendMode = $('sendMode').value; persist(); };

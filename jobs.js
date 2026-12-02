@@ -42,7 +42,7 @@
       particulars: { distributor: true, electrode: false, electrodeType: '', electrodeLocation: '', ra: '', maxDemand: '', earthMat: 'Copper', earthCsa: '16', bondMat: 'Copper', bondCsa: '10', bonds: '' },
       mainSwitch: { location: 'Feeder Pillar', bs: '60947-2', poles: '', rating: '', voltage: '230', device: 'MCCB', setting: '', bc: '' },
       inspections: { '1.0': '✓', '2.0': 'N/A', '3.0': '✓', '4.0': '✓', '5.0': '✓', '6.0': '✓', '7.0': '✓', '8.0': '✓', '9.0': '✓', '10.0': '✓', '11.0': '✓', '12.0': 'N/A', '13.0': '✓', '14.0': 'N/A' },
-      comments: '', sendMode: 'points', defaults: { disc: '0.4', wiring: 'G', ref: 'D', bc: '80' },
+      comments: '', sendMode: 'circuits', defaults: { disc: '0.4', wiring: 'G', ref: 'D', bc: '80' },
       boards: [], results: null, resultsAt: null, sentAt: null
     };
   }
