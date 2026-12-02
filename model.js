@@ -20,7 +20,7 @@
   }
   function kindOf(name) {
     if (/earth|rod|esrth/i.test(name)) return 'Earth rod';
-    if (/^s\d/i.test(name)) return 'Sign';
+    if (/^s\d/i.test(name) || /^TS\d/i.test(name)) return 'Sign';
     if (/^b\d|bollard/i.test(name)) return 'Bollard';
     if (/^fp|pillar/i.test(name)) return 'FP';
     return 'Column';

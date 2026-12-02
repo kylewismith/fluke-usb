@@ -1,0 +1,184 @@
+{
+  "kind": "tester-eic-job",
+  "certType": "EIC",
+  "sendMode": "circuits",
+  "name": "A428 Z4-FP01",
+  "code": "300722",
+  "certNo": "",
+  "install": {
+    "address": "A428 Black Cat to Caxton Gibbet, Section 4 (Z4-FP01)",
+    "extent": "New feeder pillar Z4-FP01 supplying road lighting columns, illuminated traffic signs and pillar auxiliary circuits",
+    "type": "New installation"
+  },
+  "supply": {
+    "earthing": "TN-C-S (PME)",
+    "supplyBs": "88",
+    "supplyType": "Cut-out",
+    "supplyRating": "100"
+  },
+  "mainSwitch": {
+    "location": "Feeder pillar Z4-FP01",
+    "device": "Switch fuse",
+    "rating": "100",
+    "setting": "63"
+  },
+  "defaults": {
+    "disc": "0.4",
+    "wiring": "G",
+    "ref": "D",
+    "bc": "80"
+  },
+  "boards": [
+    {
+      "name": "Z4-FP01",
+      "location": "Feeder pillar Z4-FP01",
+      "suppliedFrom": "DNO metered",
+      "dev": "other",
+      "rating": "100",
+      "spd": "T2",
+      "ways": [
+        {
+          "name": "1",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "503m",
+          "points": [
+            "3B-FP01-CC25",
+            "3B-FP01-CC03",
+            "6G-FP01-CC06",
+            "1B-FP01-CC26",
+            "1A-FP01-CC21"
+          ]
+        },
+        {
+          "name": "2",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "539m",
+          "points": [
+            "3B-FP01-CC01",
+            "7B-FP01-CC04",
+            "6G-FP01-CC07",
+            "1B-FP01-CC19",
+            "2B-FP01-CC23"
+          ]
+        },
+        {
+          "name": "3",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "478m - CC20 shown twice on drawing",
+          "points": [
+            "3B-FP01-CC02",
+            "6G-FP01-CC05",
+            "7B-FP01-CC20",
+            "7B-FP01-CC20b",
+            "1B-FP01-CC18"
+          ]
+        },
+        {
+          "name": "4",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "545m",
+          "points": [
+            "7B-FP01-CC09",
+            "6G-FP01-CC12",
+            "7B-FP01-CC15",
+            "4B-FP01-CC17",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "5",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "564m",
+          "points": [
+            "6G-FP01-CC10",
+            "6G-FP01-CC13",
+            "7B-FP01-CC16",
+            "1A-FP01-CC22",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "6",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "10",
+          "cpc": "10",
+          "desc": "595m",
+          "points": [
+            "6G-FP01-CC11",
+            "7B-FP01-CC14",
+            "7B-FP01-CC27",
+            "2B-FP01-CC24",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "7",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "6",
+          "cpc": "6",
+          "desc": "482m signs",
+          "points": [
+            "TS0009B-Z4",
+            "TS0008B-Z4",
+            "TS0007B-Z4",
+            "TS0010B-Z4",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "9",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "2.5",
+          "cpc": "2.5",
+          "wiring": "A",
+          "desc": "Socket 13A RCD 30mA (test equipment)",
+          "points": [
+            "Socket"
+          ]
+        },
+        {
+          "name": "10",
+          "dev": "88-2",
+          "rating": "6",
+          "live": "2.5",
+          "cpc": "2.5",
+          "wiring": "A",
+          "desc": "Thermostat + heater",
+          "points": [
+            "Heater"
+          ]
+        },
+        {
+          "name": "11",
+          "dev": "88-2",
+          "rating": "6",
+          "live": "2.5",
+          "cpc": "2.5",
+          "wiring": "A",
+          "desc": "Light + switch",
+          "points": [
+            "Light"
+          ]
+        }
+      ]
+    }
+  ]
+}
