@@ -317,7 +317,7 @@ $('bSend').onclick = async () => {
     await writeProject(bytes);
     job.status = 'Sent'; job.sentAt = Date.now(); persist(); head();
     await refreshList();
-    tmsg(`Sent. On the tester, open job ${job.code} (“${job.name}”) and test each column/sign under its way.`, 'ok');
+    tmsg(`Sent. On the tester, open job ${job.code} (“${job.name}”) and test each column/sign — each one is its own circuit, named way-column (e.g. 1-2.8).`, 'ok');
   } catch (e) { log('ERROR ' + e.message); tmsg(e.message, 'bad'); }
 };
 async function storeResults(bytes) {
