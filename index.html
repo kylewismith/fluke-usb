@@ -91,7 +91,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
 </head>
 <body>
 <header class="band top noprint">
-  <h1 id="homeLink" style="cursor:pointer">Tester Certs <small style="font-size:12px;color:var(--mute)">v8</small></h1>
+  <h1 id="homeLink" style="cursor:pointer">Tester Certs <small style="font-size:12px;color:var(--mute)">v9</small></h1>
   <div class="bar"><div class="conn"><div class="dot" id="dot"></div><span id="conn">Tester not connected</span></div><button id="bConnect" class="main">Connect tester</button></div>
 </header>
 
@@ -100,7 +100,9 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
     <button class="main" id="bNew">+ New EIC job</button>
     <label class="filebtn">Import job / tester file<input type="file" id="fImport" accept=".json,.F167x,.f167x,application/json,application/octet-stream"></label>
     <button id="bBackup">Back up all jobs</button>
+    <label class="filebtn">Send a tester file to the tester<input type="file" id="fRaw" accept=".F167x,.f167x,application/octet-stream"></label>
   </div>
+  <div class="msg" id="rawMsg" hidden></div>
   <p class="hint">Jobs are kept on this phone. Back them up now and then (save the file to Google Drive). EICR and minor works certificates will be added once the MSF forms are in.</p>
   <div class="cards" id="jobCards"></div>
 </main>
@@ -134,7 +136,7 @@ td.fail,.bx.fail{background:#c62828;color:#fff;font-weight:700}
   </section>
 </main>
 
-<script src="schema.js?v=8"></script><script src="avro.js?v=8"></script><script src="model.js?v=8"></script><script src="jobs.js?v=8"></script><script src="cert.js?v=8"></script>
+<script src="schema.js?v=9"></script><script src="avro.js?v=9"></script><script src="model.js?v=9"></script><script src="jobs.js?v=9"></script><script src="cert.js?v=9"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -378,6 +380,20 @@ $('fImport').onchange = async e => {
     persist(); added.length === 1 ? openJob(added[0].id) : showJobs();
     conn(`Imported ${added.length} job(s)`, 'ok');
   } catch (err) { conn('Could not import: ' + err.message, 'bad'); }
+};
+$('fRaw').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  const m = (t, c) => { $('rawMsg').hidden = false; $('rawMsg').textContent = t; $('rawMsg').className = 'msg ' + (c || ''); };
+  try {
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    const { records } = await FlukeAvro.readContainer(u8); const p = records[0].data.projects[0];
+    need(); m('Checking the tester…');
+    const list = await refreshList();
+    if (list.some(x => String(x.projectCode) === String(p.projectCode))) throw new Error(`Job ${p.projectCode} is already on the tester.`);
+    m(`Sending “${p.projectName}” (job ${p.projectCode}, ${u8.length} bytes)…`);
+    await writeProject(u8);
+    m(`Sent “${p.projectName}” as job ${p.projectCode}. Pull it into TruTest as normal.`, 'ok');
+  } catch (err) { log('ERROR ' + err.message); m(err.message, 'bad'); }
 };
 $('bBackup').onclick = () => download(JSON.stringify({ kind: 'tester-eic-backup', saved: new Date().toISOString(), jobs }, null, 1), `tester-certs-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
 $('bExport').onclick = () => download(JSON.stringify(job, null, 1), `${(job.name || 'job').replace(/[^\w-]+/g, '_')}.json`, 'application/json');
