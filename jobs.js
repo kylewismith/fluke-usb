@@ -23,7 +23,7 @@
   }
   function kindOf(name) {
     if (/earth|rod/i.test(name)) return 'Earth rod';
-    if (/socket|heater|thermostat|light|switch|spare/i.test(name)) return 'Pillar';
+    if (/socket|heater|thermostat|light|switch|spare|gateway|cms|control/i.test(name)) return 'Pillar';
     if (/^s\d/i.test(name) || /^TS\d/i.test(name)) return 'Sign';
     if (/^b\d|bollard/i.test(name)) return 'Bollard';
     if (/^fp|pillar/i.test(name)) return 'Feeder pillar';

@@ -1,0 +1,287 @@
+{
+  "kind": "tester-eic-job",
+  "certType": "EIC",
+  "sendMode": "circuits",
+  "name": "FP02A",
+  "code": "300723",
+  "certNo": "",
+  "install": {
+    "address": "",
+    "extent": "Feeder pillar FP02A supplying road lighting columns, illuminated signs and pillar auxiliary circuits",
+    "type": "New installation"
+  },
+  "supply": {
+    "earthing": "TN-C-S (PME)",
+    "supplyType": "Cut-out",
+    "supplyRating": "100"
+  },
+  "mainSwitch": {
+    "location": "Feeder pillar FP02A",
+    "device": "Isolator + fuse",
+    "rating": "100",
+    "setting": "80"
+  },
+  "defaults": {
+    "disc": "0.4",
+    "wiring": "G",
+    "ref": "D",
+    "bc": "80"
+  },
+  "boards": [
+    {
+      "name": "FP02A",
+      "location": "Feeder pillar FP02A",
+      "suppliedFrom": "DNO metered",
+      "dev": "other",
+      "rating": "100",
+      "spd": "T1+T2+T3",
+      "ways": [
+        {
+          "name": "1",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "6",
+          "cpc": "6",
+          "desc": "29m",
+          "points": [
+            "126",
+            "124",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "2",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "6",
+          "cpc": "6",
+          "desc": "72m",
+          "points": [
+            "125",
+            "123",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "3",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "10",
+          "cpc": "10",
+          "desc": "247m",
+          "points": [
+            "132",
+            "147",
+            "145",
+            "S44",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "4",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "10",
+          "cpc": "10",
+          "desc": "279m",
+          "points": [
+            "133",
+            "146",
+            "148",
+            "S48",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "5",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "6",
+          "cpc": "6",
+          "desc": "309m",
+          "points": [
+            "134",
+            "149",
+            "144",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "6",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "6",
+          "cpc": "6",
+          "desc": "217m",
+          "points": [
+            "142",
+            "139",
+            "S40",
+            "136",
+            "095",
+            "089",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "7",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "10",
+          "cpc": "10",
+          "desc": "249m",
+          "points": [
+            "141",
+            "S42",
+            "138",
+            "S39",
+            "093",
+            "S37",
+            "135",
+            "S36",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "8",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "10",
+          "cpc": "10",
+          "desc": "263m",
+          "points": [
+            "140",
+            "S41",
+            "137",
+            "091",
+            "152",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "9",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "6",
+          "cpc": "6",
+          "desc": "221m",
+          "points": [
+            "131",
+            "S43",
+            "129",
+            "S28",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "10",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "6",
+          "cpc": "6",
+          "desc": "259m",
+          "points": [
+            "130",
+            "128",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "11",
+          "dev": "88-2",
+          "rating": "20",
+          "live": "25",
+          "cpc": "25",
+          "desc": "77m",
+          "points": [
+            "127",
+            "S21",
+            "088",
+            "085",
+            "082",
+            "079",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "12",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "16",
+          "cpc": "16",
+          "desc": "143m",
+          "points": [
+            "087",
+            "084",
+            "081",
+            "078",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "13",
+          "dev": "88-2",
+          "rating": "10",
+          "live": "16",
+          "cpc": "16",
+          "desc": "117m",
+          "points": [
+            "086",
+            "083",
+            "080",
+            "077",
+            "Earth rod"
+          ]
+        },
+        {
+          "name": "A1",
+          "dev": "88-2",
+          "rating": "16",
+          "live": "2.5",
+          "cpc": "2.5",
+          "desc": "2x13A sockets, 30mA RCD",
+          "points": [
+            "Sockets"
+          ],
+          "wiring": "C"
+        },
+        {
+          "name": "A2",
+          "dev": "88-2",
+          "rating": "6",
+          "live": "2.5",
+          "cpc": "2.5",
+          "desc": "Thermostat + 60W heater",
+          "points": [
+            "Heater"
+          ],
+          "wiring": "C"
+        },
+        {
+          "name": "A3",
+          "dev": "88-2",
+          "rating": "2",
+          "live": "2.5",
+          "cpc": "2.5",
+          "desc": "IP65 LED work light",
+          "points": [
+            "Work light"
+          ],
+          "wiring": "C"
+        },
+        {
+          "name": "C4",
+          "dev": "other",
+          "rating": "2",
+          "live": "2.5",
+          "cpc": "2.5",
+          "desc": "CEL Celtek CMS gateway (2A MCB)",
+          "points": [
+            "CMS gateway"
+          ],
+          "wiring": "C"
+        }
+      ]
+    }
+  ]
+}
